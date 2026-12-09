@@ -4,7 +4,7 @@ service firebase.storage {
   match /b/{bucket}/o {
     function isAdmin() {
       return request.auth != null && request.auth.token.email != null &&
-        request.auth.token.email.lower() in ['career@hanyang.ac.kr'];
+        request.auth.token.email.lower() in ['job@hanyang.ac.kr', 'kimhayun@hanyang.ac.kr'];
     }
     // 첨부파일: 본인 폴더에만 20MB 이하로 올리기 / 로그인한 사람은 링크로 열기
     match /uploads/{uid}/{file} {

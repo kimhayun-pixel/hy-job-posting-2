@@ -6,14 +6,15 @@
       (firestore.rules / storage.rules 의 관리자 이메일과 똑같이 맞춰 주세요)
    ===================================================================== */
 window.HY_FIREBASE_CONFIG = {
-  apiKey: "여기에-apiKey",
-  authDomain: "여기에-프로젝트ID.firebaseapp.com",
-  projectId: "여기에-프로젝트ID",
-  storageBucket: "여기에-프로젝트ID.firebasestorage.app",
-  messagingSenderId: "여기에-숫자",
-  appId: "여기에-appId"
+  apiKey: "AIzaSyCKCV6z-WYEBI_b0GqS1UnLJRiJkJIa-FY",
+  authDomain: "hy-job-postiong-1.firebaseapp.com",
+  projectId: "hy-job-postiong-1",
+  storageBucket: "hy-job-postiong-1.firebasestorage.app",
+  messagingSenderId: "629896323097",
+  appId: "1:629896323097:web:5daec28ca73e71a5380a88"
 };
 
 window.HY_ADMIN_EMAILS = [
-  "career@hanyang.ac.kr"
+  "job@hanyang.ac.kr",
+  "kimhayun@hanyang.ac.kr"
 ];

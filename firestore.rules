@@ -5,7 +5,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() {
       return signedIn() && request.auth.token.email != null &&
-        request.auth.token.email.lower() in ['career@hanyang.ac.kr'];
+        request.auth.token.email.lower() in ['job@hanyang.ac.kr', 'kimhayun@hanyang.ac.kr'];
     }
     // 기업이 낸 신청서: 본인 것만 읽고 쓰기, 관리자는 전부
     match /apps/{uid} {
