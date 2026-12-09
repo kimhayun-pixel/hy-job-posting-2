@@ -49,7 +49,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <h1>채용공고 게시 신청</h1>
     
     <nav class="tabs" aria-label="메뉴">
-      <a href="#apply">게시 신청</a><a href="#status">신청 현황 조회</a><a href="#board">게시 중인 공고</a><a href="#admin" id="tabAdmin" hidden>관리자 페이지</a>
+      <a href="#apply"><span class="ti" aria-hidden="true">📝</span>게시 신청</a><a href="#status"><span class="ti" aria-hidden="true">🔍</span>신청 현황 조회</a><a href="#board"><span class="ti" aria-hidden="true">📢</span>게시 중인 공고</a><a href="#admin" id="tabAdmin" hidden><span class="ti" aria-hidden="true">🛠️</span>관리자 페이지</a>
     </nav>
   </div>
 </header>
@@ -804,6 +804,13 @@ body{background:var(--page)}
 @media(max-width:600px){.glog{flex-direction:column}}
 .top .org{display:flex;align-items:center;gap:10px;color:#0e4a84;font-size:clamp(19px,2.2vw,23px);font-weight:800;letter-spacing:-.01em;margin-bottom:10px}.orglogo{width:1.6em;height:1.6em;flex:none}
 .top p.lead2{margin-top:6px}
+.top .tabs{gap:4px;margin-top:30px;padding:0;border-top:1px solid var(--line);position:relative}
+.top .tabs a{display:flex;align-items:center;gap:8px;padding:18px 22px 16px;border-radius:0;font-size:16px;font-weight:700;color:#6b7684;background:none;border-bottom:3px solid transparent;margin-bottom:-1px;min-height:58px}
+.top .tabs a:hover{background:none;color:var(--ink)}
+.top .tabs a[aria-current=page]{background:none;color:var(--hyd);border-bottom-color:var(--hy)}
+.top .tabs a .ti{font-size:18px;filter:grayscale(1);opacity:.55}
+.top .tabs a[aria-current=page] .ti,.top .tabs a:hover .ti{filter:none;opacity:1}
+@media(max-width:600px){.top .tabs a{padding:14px 12px 12px;font-size:15px;min-height:50px}}
 </style>
 <script>
 {
