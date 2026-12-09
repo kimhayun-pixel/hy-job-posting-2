@@ -30,6 +30,18 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
     // 로그인한 사람의 이메일·이름 (메일 받는 주소 확인용)
+    // 첨부파일(나눠 저장): 올린 사람과 관리자만
+    match /files/{fid} {
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
+      allow update: if signedIn() && resource.data.owner == request.auth.uid;
+      allow read: if isAdmin() || (signedIn() && resource.data.owner == request.auth.uid);
+      allow delete: if isAdmin();
+      match /chunks/{n} {
+        allow create: if signedIn() && get(/databases/$(database)/documents/files/$(fid)).data.owner == request.auth.uid;
+        allow read: if isAdmin() || (signedIn() && get(/databases/$(database)/documents/files/$(fid)).data.owner == request.auth.uid);
+        allow delete: if isAdmin();
+      }
+    }
     match /profiles/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow write: if signedIn() && request.auth.uid == uid;

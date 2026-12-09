@@ -51,19 +51,40 @@
       profiles: async function (ids) { var out = {}; for (var i = 0; i < ids.length; i++) { try { var s = await R.F.getDoc(R.F.doc(R.fdb, 'profiles', ids[i])); out[ids[i]] = s.exists() ? s.data() : null; } catch (e) { out[ids[i]] = null; } } return out; }
     };
   }
+  /* 첨부파일: Firestore에 나눠 저장 (Storage/유료 요금제 없이 사용) */
+  var CH = 600 * 1024;
+  function b64(u8) { var out = '', step = 0x8000; for (var i = 0; i < u8.length; i += step) out += String.fromCharCode.apply(null, u8.subarray(i, i + step)); return btoa(out); }
+  function unb64(str) { var bin = atob(str), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
   function assetsNS(R) {
-    if (!R.stor) return null;
-    var S = R.S;
+    var F = R.F, fdb = R.fdb;
     return {
       upload: async function (file) {
-        var safe = String(file.name || 'file').replace(/[^\w.\-가-힣]/g, '_');
-        var path = 'uploads/' + R.user.uid + '/' + Date.now() + '_' + safe;
-        var ref = S.ref(R.stor, path);
-        await S.uploadBytes(ref, file, { contentType: file.type || 'application/octet-stream' });
-        return { id: path, url: await S.getDownloadURL(ref), sizeBytes: file.size, contentType: file.type };
+        var fid = R.user.uid + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        var buf = new Uint8Array(await file.arrayBuffer()), n = Math.ceil(buf.length / CH) || 1;
+        var meta = F.doc(fdb, 'files', fid);
+        await F.setDoc(meta, { owner: R.user.uid, name: String(file.name || 'file'), type: file.type || 'application/octet-stream', size: file.size, chunks: n, done: false, at: new Date().toISOString() });
+        for (var k = 0; k < n; k += 4) {
+          var jobs = [];
+          for (var q = k; q < Math.min(n, k + 4); q++) jobs.push(F.setDoc(F.doc(fdb, 'files', fid, 'chunks', String(q).padStart(4, '0')), { i: q, d: b64(buf.subarray(q * CH, (q + 1) * CH)) }));
+          await Promise.all(jobs);
+        }
+        await F.updateDoc(meta, { done: true });
+        return { id: 'fs:' + fid, sizeBytes: file.size, contentType: file.type };
       }
     };
   }
+  window.hyFiles = {
+    open: async function (id, name) {
+      var R = await ready, F = R.F, fid = String(id).replace(/^fs:/, '');
+      var m = await F.getDoc(F.doc(R.fdb, 'files', fid)); if (!m.exists()) throw new Error('not-found');
+      var meta = m.data(), cs = await F.getDocs(F.collection(R.fdb, 'files', fid, 'chunks'));
+      var parts = cs.docs.map(function (d) { return d.data(); }).sort(function (a, b) { return a.i - b.i; }).map(function (c) { return unb64(c.d); });
+      var blob = new Blob(parts, { type: meta.type || 'application/octet-stream' }), url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = name || meta.name || 'file';
+      if (/^(application\/pdf|image\/)/.test(meta.type || '')) { a.target = '_blank'; a.removeAttribute('download'); }
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }
+  };
 
   window.hyAuth = {
     configured: configured,
