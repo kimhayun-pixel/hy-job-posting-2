@@ -878,7 +878,7 @@ secs.forEach(fs=>{const lg=fs.querySelector('legend'),t=lg.textContent;lg.innerH
 document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('#mgrModal'))return;secs.forEach(fs=>{if(fs.dataset.t&&!fs.contains(e.target)){fs.dataset.t='';if(!fs.classList.contains('closed')&&secOk(fs))setClosed(fs,true)}})});
 const openAll=()=>secs.forEach(fs=>setClosed(fs,false));
 var step=0;
-secs.forEach((fs,i)=>{const lg=fs.querySelector('legend');lg.removeAttribute('role');lg.removeAttribute('tabindex');lg.removeAttribute('aria-expanded');lg.tabIndex=-1;lg.insertAdjacentHTML('afterbegin',`<span class="stp">${i+1} / ${secs.length}</span><span class="lico" aria-hidden="true">${['🏢','👥','💼','📢','✅'][i]||'📄'}</span>`)});
+secs.forEach((fs,i)=>{const lg=fs.querySelector('legend');lg.removeAttribute('role');lg.removeAttribute('tabindex');lg.removeAttribute('aria-expanded');lg.tabIndex=-1;lg.insertAdjacentHTML('afterbegin',`<span class="stp">${i+1} / ${secs.length}</span><span class="lico" aria-hidden="true">${['🏢','👥','📑','📢','✅'][i]||'📄'}</span>`)});
 function goStep(i,focus){i=Math.max(0,Math.min(secs.length-1,i));step=i;curSec=i;secs.forEach((fs,k)=>fs.classList.toggle('cur',k===i));
   const n=secs.length;$('#sBarI').style.width=((i+1)/n*100)+'%';$('#sNum').textContent=`${i+1} / ${n}`;$('#sName').textContent=secs[i].querySelector('legend .lt').textContent;
   $('#prevBtn').hidden=i===0;$('#submitBtn').textContent=i<n-1?'다음':(editing?'수정 내용 확인':'제출 전 확인');$('#formMsg').textContent='';
