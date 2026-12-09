@@ -74,15 +74,13 @@
     };
   }
   window.hyFiles = {
-    open: async function (id, name) {
+    get: async function (id) {
       var R = await ready, F = R.F, fid = String(id).replace(/^fs:/, '');
       var m = await F.getDoc(F.doc(R.fdb, 'files', fid)); if (!m.exists()) throw new Error('not-found');
       var meta = m.data(), cs = await F.getDocs(F.collection(R.fdb, 'files', fid, 'chunks'));
       var parts = cs.docs.map(function (d) { return d.data(); }).sort(function (a, b) { return a.i - b.i; }).map(function (c) { return unb64(c.d); });
-      var blob = new Blob(parts, { type: meta.type || 'application/octet-stream' }), url = URL.createObjectURL(blob);
-      var a = document.createElement('a'); a.href = url; a.download = name || meta.name || 'file';
-      if (/^(application\/pdf|image\/)/.test(meta.type || '')) { a.target = '_blank'; a.removeAttribute('download'); }
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      var blob = new Blob(parts, { type: meta.type || 'application/octet-stream' });
+      return { url: URL.createObjectURL(blob), name: meta.name, type: meta.type || '' };
     }
   };
 
