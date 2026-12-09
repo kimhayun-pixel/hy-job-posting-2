@@ -368,7 +368,7 @@ fieldset.ok>legend{background:#eaf5ee}
       <legend>게시 요청 사항</legend>
       <div class="g">
         <div class="fld full"><span class="lb req">게시 대상 캠퍼스</span><div class="opts" role="radiogroup"><label><input type="radio" name="campus" value="서울캠퍼스" required> 서울캠퍼스</label><label><input type="radio" name="campus" value="ERICA캠퍼스"> ERICA캠퍼스</label><label><input type="radio" name="campus" value="양 캠퍼스"> 양 캠퍼스 모두</label></div><span class="errm">캠퍼스를 선택해 주세요.</span></div>
-        <div class="fld full"><span class="lb">희망 안내 경로 <small style="display:inline">(복수 선택)</small></span><div class="opts"><label><input type="checkbox" name="channels" value="채용정보 게시판"> 채용정보 게시판</label><label><input type="checkbox" name="channels" value="재학생 안내 메일·문자"> 재학생 안내 메일·문자</label><label><input type="checkbox" name="channels" value="관련 학과 전달"> 관련 학과 전달</label><label><input type="checkbox" name="channels" value="교내 게시물 부착"> 교내 게시물 부착</label></div><small>안내 경로는 공고 내용과 운영 기준에 따라 커리어개발팀이 최종 결정합니다.</small></div>
+        <div class="fld full"><span class="lb">희망 안내 경로 <small style="display:inline">(복수 선택)</small></span><div class="opts opts2"><label><input type="checkbox" name="channels" value="한양대학교 HY-CDP(경력개발사이트) 게시판"> 한양대학교 HY-CDP(경력개발사이트) 게시판</label><label><input type="checkbox" name="channels" value="한양대학교 포털(HY-in) 공지사항"> 한양대학교 포털(HY-in) 공지사항</label><label><input type="checkbox" name="channels" value="재학생 안내 메일·문자"> 재학생 안내 메일·문자</label><label><input type="checkbox" name="channels" value="관련 학과 전달"> 관련 학과 전달</label></div><small>안내 경로는 공고 내용과 운영 기준에 따라 커리어개발팀이 최종 결정합니다.</small></div>
         <div class="fld full"><label for="requestNote">기타 요청 사항</label><textarea id="requestNote" name="requestNote" maxlength="1000" style="min-height:80px" placeholder="채용설명회·캠퍼스 리크루팅 희망 여부, 게시 희망 기간 등"></textarea></div>
       </div>
     </fieldset>
@@ -810,6 +810,7 @@ body{background:var(--page)}
 .top .tabs a:hover{background:rgba(255,255,255,.55);color:var(--ink)}
 .top .tabs a[aria-current=page]{background:#fff;color:var(--hyd);box-shadow:0 1px 3px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.05)}
 @media(max-width:600px){.top .tabs{display:flex}.top .tabs{width:auto}.top .tabs a{min-width:0;flex:1 0 auto;padding:10px 12px;font-size:14px}}
+.opts.opts2{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media(max-width:600px){.opts.opts2{grid-template-columns:1fr!important}}
 </style>
 <script>
 {
@@ -1104,7 +1105,7 @@ function evtsFor(a,r){const N=[],t=todayStr(),hist=(r.hist||(r.at?[{status:r.sta
     N.push({at:a.createdAt,e:'📮',k:'apply',h:'접수 완료',m:`${T} 게시 신청이 접수되었어요. 접수번호 ${a.id}`,id:a.id});
     let everPosted=false,closedAt=null;
     hist.forEach(x=>{if(x.status==='revise')N.push({at:x.at,e:'✏️',k:'revise',h:'보완 요청',m:`${T}에 보완 요청이 도착했어요.${x.note?' “'+x.note+'”':''}`,id:a.id,note:x.note});
-      if(x.status==='posted'){everPosted=true;N.push({at:x.at,e:'📢',k:'posted',h:'게시 시작',m:`${T} 공고가 채용정보 게시판에 게시되었어요.`,id:a.id})}
+      if(x.status==='posted'){everPosted=true;N.push({at:x.at,e:'📢',k:'posted',h:'게시 시작',m:`${T} 공고가 HY-CDP 게시판에 게시되었어요.`,id:a.id})}
       if(x.status==='rejected')N.push({at:x.at,e:'🚫',k:'rejected',h:'게시 반려',m:`${T} 공고는 게시가 어려워요.${x.note?' 사유: '+x.note:''}`,id:a.id,note:x.note});
       if(x.status==='closed'){closedAt=x.at;N.push({at:x.at,e:'🏁',k:'closed',h:'게시 마감',m:`${T} 공고 게시가 마감되었어요.`,id:a.id})}});
     const cur=r.status||'submitted';
@@ -1253,7 +1254,7 @@ function mailDraft(a,ev){const org=String(a.orgName||'').replace(/^\[견본\]\s*
   const subj=`[한양대학교 커리어개발팀] ${MAILK[ev.k]} 안내 - ${a.title}`;
   const msg={apply:`요청하신 채용공고 게시 신청이 정상적으로 접수되었습니다.\n커리어개발팀에서 내용을 검토한 뒤 결과를 다시 안내드리겠습니다.`,
     revise:`게시 신청하신 공고에 대해 아래와 같이 보완을 요청드립니다.\n보완 내용을 반영하여 '신청 현황 조회'에서 신청서를 수정해 주시기 바랍니다.${ev.note?`\n\n[보완 요청 사항]\n${ev.note}`:''}`,
-    posted:`게시 신청하신 공고가 한양대학교 채용정보 게시판에 게시되었습니다.\n재학생·졸업생에게 안내가 시작되었습니다.`,
+    posted:`게시 신청하신 공고가 한양대학교 HY-CDP(경력개발사이트) 게시판에 게시되었습니다.\n재학생·졸업생에게 안내가 시작되었습니다.`,
     d1:`게시 중인 공고의 접수가 내일(${fmtD(a.endDate)}) 마감됩니다.\n마감일 연장이나 변경이 필요하시면 커리어개발팀으로 연락 주시기 바랍니다.`,
     closed:`게시하신 공고의 접수 기간이 종료되어 게시가 마감되었습니다.\n이용해 주셔서 감사합니다.`,
     rejected:`검토 결과, 게시 신청하신 공고는 게시가 어렵게 되었습니다.${ev.note?`\n\n[사유]\n${ev.note}`:''}\n문의 사항이 있으시면 커리어개발팀으로 연락 주시기 바랍니다.`}[ev.k];
@@ -1280,7 +1281,7 @@ const isNew=a=>{const r=allRev[a._u]?.[a.id];return a.revised&&(!r||a.updatedAt>
 const isTodo=a=>stOf(a)==='submitted'||isNew(a);
 const ddOf=a=>a.rolling||!a.endDate?null:dday(a.endDate);
 let admList=[];
-const MEMO=[['근무 조건 보완','근무 조건(근무시간·급여)을 구체적으로 기재해 주세요.','revise'],['접수처 확인','접수처 주소(URL·이메일)를 다시 확인해 주세요.','revise'],['게시 완료 안내','채용정보 게시판에 게시되었습니다. 감사합니다.','posted'],['반려 안내','게시 기준에 맞지 않아 게시가 어렵습니다.','rejected']];
+const MEMO=[['근무 조건 보완','근무 조건(근무시간·급여)을 구체적으로 기재해 주세요.','revise'],['접수처 확인','접수처 주소(URL·이메일)를 다시 확인해 주세요.','revise'],['게시 완료 안내','HY-CDP 게시판에 게시되었습니다. 감사합니다.','posted'],['반려 안내','게시 기준에 맞지 않아 게시가 어렵습니다.','rejected']];
 function renderAdmin(){if(!staff)return;renderOutbox();loadProfiles();
   const cnt={all:allApps.length,todo:0};for(const k in ST)cnt[k]=0;allApps.forEach(a=>{cnt[stOf(a)]++;if(isTodo(a))cnt.todo++});
   const keys=[['all','전체'],['todo','처리 필요'],['submitted','접수'],['review','검토 중'],['revise','보완 요청'],['posted','게시 중'],['rejected','반려·종료']];
