@@ -229,6 +229,7 @@ fieldset.ok>legend{background:#eaf5ee}
     <div class="dh"><b>작성 목차</b><button type="button" class="dx" id="drawerClose" aria-label="목차 닫기">×</button></div>
     <div class="prog"><div class="bar"><i id="progBar"></i></div><span id="progTxt">0 / 5 파트 완료</span></div>
     <ol class="toc" id="toc"></ol>
+    <div class="autosv" id="autoSv"><span id="autoSvT">💾 작성 내용은 1분마다 자동 저장돼요</span><button type="button" id="saveNow">지금 저장</button></div>
     <button type="button" class="btn sm tojump" id="resetBtn">입력 내용 지우기</button>
   </nav>
   <div class="fcol"><div class="gate" id="loginGate" hidden><div class="gemo" aria-hidden="true">🔐</div><h3>이메일 계정으로 로그인해 주세요</h3><p>채용공고 게시 신청은 본인 이메일 계정으로 로그인한 뒤 작성할 수 있어요.<br>로그인한 이메일로 접수 완료·보완 요청·게시 시작 등 진행 상황을 안내해 드려요.</p><a class="btn pri" href="https://claude.ai/login" target="_blank" rel="noopener">로그인하러 가기</a><small>로그인한 뒤 이 페이지를 새로고침해 주세요.</small></div>
@@ -813,6 +814,7 @@ body{background:var(--page)}
 .opts.opts2{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media(max-width:600px){.opts.opts2{grid-template-columns:1fr!important}}
 .gnote{display:flex;gap:10px;align-items:flex-start;background:#fff6e0;border:1.5px solid #f2c75c;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:#5b4300}.gnote[hidden]{display:none!important}.gnote b{color:#8a5a00}.gnote small{color:#7a6230;font-size:12.5px}
 .banl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.banl li{display:flex;gap:12px;align-items:center;background:#fdf3f2;border-radius:12px;padding:11px 12px}.banl i{font-style:normal;font-size:18px;width:34px;height:34px;flex:none;display:grid;place-items:center;background:#fff;border-radius:10px}.banl span{display:grid;gap:2px;font-size:13px;color:var(--mute);line-height:1.45}.banl b{font-size:14px;color:var(--ink)}
+.autosv{margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#f2f7f4;display:grid;gap:6px;font-size:12.5px;color:#4e5968;line-height:1.4}.autosv .err{color:var(--err)}.autosv button{justify-self:start;border:1px solid #cfe3d6;background:#fff;color:var(--hyd);font:inherit;font-weight:700;font-size:12.5px;border-radius:8px;padding:5px 10px;cursor:pointer}.autosv button:hover{background:#eaf5ee}
 </style>
 <script>
 {
@@ -1024,12 +1026,12 @@ function validate(o,scope){scope=scope||F;let first=null;scope.querySelectorAll(
   if(scope.contains($('#endDate'))&&!o.rolling&&o.startDate&&o.endDate&&o.endDate<o.startDate){$('#endErr').textContent='마감일은 시작일 이후여야 합니다.';bad($('#endDate'))}
   if(first){const bi=secs.findIndex(fs=>fs.contains(first));if(bi>=0&&bi!==step)goStep(bi);first.focus({preventScroll:true});first.closest('.fld')?.scrollIntoView({behavior:'smooth',block:'center'});$('#formMsg').textContent='표시된 항목을 확인해 주세요.';return false}
   $('#formMsg').textContent='';return true}
-F.addEventListener('input',e=>{const f=e.target.closest('.fld');if(f)f.classList.remove('bad');if(!editing)try{localStorage.setItem('hyjob-draft',JSON.stringify(collect()))}catch(_){}});
+F.addEventListener('input',e=>{const f=e.target.closest('.fld');if(f)f.classList.remove('bad');if(!editing)try{localStorage.setItem('hyjob-draft',JSON.stringify(collect()));localStorage.setItem('hyjob-draft-at',new Date().toISOString())}catch(_){}});
 try{const d=JSON.parse(localStorage.getItem('hyjob-draft')||'null');if(d)fill(d)}catch(_){}
 secs.forEach(secStatus);goStep(0);
 $('#agreeAll').addEventListener('change',e=>{['#agreePrivacy','#agreeLaw'].forEach(id=>{$(id).checked=e.target.checked;$(id).closest('.fld').classList.remove('bad')});F.dispatchEvent(new Event('input'))});
 F.addEventListener('change',e=>{if(e.target.id==='agreePrivacy'||e.target.id==='agreeLaw')$('#agreeAll').checked=$('#agreePrivacy').checked&&$('#agreeLaw').checked});
-$('#resetBtn').addEventListener('click',()=>{F.reset();goStep(0);atts=[];renderAtt();rfs=[];renderRf();renderPos([]);renderSteps([]);setCount(1);syncHire();openAll();$$('#f .fld.bad').forEach(x=>x.classList.remove('bad'));$('#formMsg').textContent='';try{localStorage.removeItem('hyjob-draft')}catch(_){}});
+$('#resetBtn').addEventListener('click',()=>{F.reset();goStep(0);atts=[];renderAtt();rfs=[];renderRf();renderPos([]);renderSteps([]);setCount(1);syncHire();openAll();$$('#f .fld.bad').forEach(x=>x.classList.remove('bad'));$('#formMsg').textContent='';try{localStorage.removeItem('hyjob-draft');localStorage.removeItem('hyjob-draft-at')}catch(_){}clearDraft()});
 function hyGate(){const g=$('#loginGate');if(!window.hyAuth||g.dataset.hy)return;g.dataset.hy='1';
   if(!window.hyAuth.configured){g.innerHTML='<div class="gemo" aria-hidden="true">🔐</div><h3>로그인해 주세요</h3><small style="color:var(--err)">관리자 설정(firebase-config.js)이 아직 완료되지 않았어요.</small>';return}
   g.innerHTML=`<div class="gemo" aria-hidden="true">🔐</div><h3>로그인해 주세요</h3><p>채용공고 게시 신청은 로그인한 뒤 작성할 수 있어요.<br>처음이라면 <b>회원가입</b>에서 이메일과 비밀번호를 정해 주세요.</p>
@@ -1064,7 +1066,7 @@ function showAcct(){const w=$('#acctW');
   w.innerHTML=`<button type="button" class="acbtn" id="acBtn" aria-haspopup="true" aria-expanded="false"><span class="acav">${esc(nm.trim().slice(0,1))}</span><span class="acn">${esc(nm)}</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     <div class="acmenu" id="acMenu" hidden><div class="acmh"><span class="acav lg">${esc(nm.trim().slice(0,1))}</span><div><b>${esc(nm)}</b><small>${esc(em||'이메일 정보 없음')}</small></div></div>
     <p class="acnote">✉️ 접수·보완 요청·게시 등 진행 안내 메일이 이 주소로 발송돼요.</p>${window.hyAuth?'<button type="button" class="aclogout" id="acOut">로그아웃</button>':'<a class="aclogout" href="https://claude.ai/logout" target="_blank" rel="noopener">로그아웃</a>'}</div>`;
-  const ao=$('#acOut');if(ao)ao.addEventListener('click',()=>window.hyAuth.signOut());
+  const ao=$('#acOut');if(ao)ao.addEventListener('click',async()=>{ao.disabled=true;await saveDraft(true);try{localStorage.removeItem('hyjob-draft');localStorage.removeItem('hyjob-draft-at')}catch(_){}window.hyAuth.signOut()});
   $('#acBtn').addEventListener('click',e=>{e.stopPropagation();const m=$('#acMenu');m.hidden=!m.hidden;$('#acBtn').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden&&!$('#notiPanel').hidden)openNoti(false)});
   if(em&&!F.elements['c0_eid'].value){const [id,dm]=em.split('@');F.elements['c0_eid'].value=id||'';const sel=F.elements['c0_edom'];sel.value=DOMS.includes(dm)?dm:'custom';syncDom(0);if(!DOMS.includes(dm))F.elements['c0_ecustom'].value=dm||''}}
 document.addEventListener('click',e=>{const m=$('#acMenu');if(m&&!m.hidden&&!e.target.closest('#acMenu,#acBtn')){m.hidden=true;$('#acBtn').setAttribute('aria-expanded','false')}});
@@ -1093,7 +1095,7 @@ async function doSubmit(){const o=collect();
   const rec={...o,id,agreedAt:now,createdAt:prev?.createdAt||now,updatedAt:now,revised:!!prev};
   const btn=$('#cfGo');btn.disabled=true;
   try{await db.doc('apps/'+uid).set({items:{...mine,[id]:rec},updatedAt:now});
-    const wasEdit=!!editing;endEdit();try{localStorage.removeItem('hyjob-draft')}catch(_){}
+    const wasEdit=!!editing;endEdit();try{localStorage.removeItem('hyjob-draft');localStorage.removeItem('hyjob-draft-at')}catch(_){}clearDraft();
     closeSheet($('#confirmSheet'));$('#dnT').textContent=wasEdit?'수정 내용이 저장되었어요':'게시 신청이 접수되었어요';$('#dnNo').textContent=id;$('#dnSub').textContent=`${rec.orgName} · ${rec.title}`;goStep(0);openSheet($('#doneSheet'))}
   catch(err){closeSheet($('#confirmSheet'));$('#formMsg').textContent='제출하지 못했습니다. 이 페이지에 대한 쓰기 권한(참여자 이상)이 있는지 확인해 주세요.'}
   finally{btn.disabled=false}}
@@ -1339,6 +1341,27 @@ $('#csvBtn').addEventListener('click',()=>{const cols=[['id','접수번호'],['c
   const rows=allApps.map(a=>cols.map(([k])=>q(k==='contacts'?contactsOf(a).map(c=>[c.name,c.phone1||c.phone2,c.email].join(' ')).join(' / '):k==='status'?ST[stOf(a)][0]:k==='createdAt'?fmtT(a.createdAt):k==='endDate'&&a.rolling?'상시':a[k])).join(','));
   navigator.clipboard.writeText([cols.map(c=>q(c[1])).join(','),...rows].join('\n')).then(()=>toast(`${allApps.length}건을 CSV로 복사했습니다. 엑셀에 붙여 넣으세요.`),()=>toast('복사하지 못했습니다.'))});
 
+/* server draft (auto-save every minute) */
+let draftLast='',draftTimer=null;
+const draftEmpty=()=>{const o=collect();return !['orgName','title','ceo','bizNo','detail'].some(k=>o[k])&&!(o.contacts||[]).some(c=>c&&(c.name||c.email))};
+const svLbl=(t,err)=>{const e=$('#autoSvT');if(e){e.textContent=t;e.classList.toggle('err',!!err)}};
+async function saveDraft(force){if(!db||!uid||editing)return;const o=collect(),js=JSON.stringify(o);if(!force&&js===draftLast)return;if(draftEmpty()&&!draftLast)return;
+  try{const at=new Date().toISOString();await db.doc('drafts/'+uid).set({data:o,savedAt:at});draftLast=js;try{localStorage.setItem('hyjob-draft-at',at)}catch(_){}
+    svLbl('💾 자동 저장됨 · '+new Date(at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}))}catch(_){svLbl('⚠️ 자동 저장 실패 · 잠시 후 다시 시도해요',1)}}
+async function clearDraft(){draftLast='';if(!db||!uid)return;try{await db.doc('drafts/'+uid).delete()}catch(_){}svLbl('💾 작성 내용은 1분마다 자동 저장돼요')}
+async function loadDraft(){if(!db||!uid)return;
+  let localUid=null;try{localUid=localStorage.getItem('hyjob-draft-uid')}catch(_){}
+  if(localUid&&localUid!==uid){try{localStorage.removeItem('hyjob-draft');localStorage.removeItem('hyjob-draft-at')}catch(_){}F.reset();renderPos([]);renderSteps([]);setCount(1);syncHire()}
+  try{localStorage.setItem('hyjob-draft-uid',uid)}catch(_){}
+  try{const s=await db.doc('drafts/'+uid).get();if(s.exists){const d=s.data();let la='';try{la=localStorage.getItem('hyjob-draft-at')||''}catch(_){}
+      if(d.data&&(!la||d.savedAt>=la||draftEmpty())){fill(d.data);draftLast=JSON.stringify(collect());try{localStorage.setItem('hyjob-draft',JSON.stringify(d.data));localStorage.setItem('hyjob-draft-at',d.savedAt)}catch(_){}
+        toast('📂 이전에 작성하던 신청서를 불러왔어요 ('+new Date(d.savedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 저장)')}
+      svLbl('💾 자동 저장됨 · '+new Date(d.savedAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}))}}catch(_){}
+  clearInterval(draftTimer);draftTimer=setInterval(()=>saveDraft(false),60000);
+  window.addEventListener('beforeunload',()=>{saveDraft(false)});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveDraft(false)})}
+$('#saveNow').addEventListener('click',async()=>{if(!db||!uid){toast('로그인한 뒤 저장할 수 있어요.');return}await saveDraft(true);toast('💾 지금까지 작성한 내용을 저장했어요.')});
+
 /* connect */
 renderStatus();renderBoard();
 (async()=>{const timer=setTimeout(()=>conn('연결이 지연되고 있습니다. 잠시 기다리거나 새로고침해 주세요.',1),10000);
@@ -1348,7 +1371,7 @@ renderStatus();renderBoard();
   try{assetsNS=await claude.use('assets')}catch(_){}
   try{me=await user.me()}catch(_){}showGate(false);showAcct();
   if(!uid){clearTimeout(timer);conn('사용자 정보를 확인할 수 없습니다. 로그인 상태를 확인해 주세요.',1);return}
-  $('#tabAdmin').hidden=!staff;route();try{notiSeen=+(localStorage.getItem(notiKey())||0)}catch(_){}
+  $('#tabAdmin').hidden=!staff;route();loadDraft();try{notiSeen=+(localStorage.getItem(notiKey())||0)}catch(_){}
   const ok=()=>{clearTimeout(timer);conn('')};
   const fail=()=>{clearTimeout(timer);conn('데이터를 불러오지 못했습니다. 새로고침해 주세요.',1)};
   db.doc('apps/'+uid).onSnapshot(s=>{ok();mine=s.exists?{...(s.data().items||{})}:{};if(!s.metadata?.fromCache)mineReady=true;renderStatus()},fail);

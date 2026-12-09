@@ -25,6 +25,10 @@ service cloud.firestore {
     match /mailog/{id} {
       allow read, write: if isAdmin();
     }
+    // 작성 중인 신청서 임시저장: 본인만
+    match /drafts/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
     // 로그인한 사람의 이메일·이름 (메일 받는 주소 확인용)
     match /profiles/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
