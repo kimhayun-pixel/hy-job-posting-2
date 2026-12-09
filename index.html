@@ -49,7 +49,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <h1>채용공고 게시 신청</h1>
     
     <nav class="tabs" aria-label="메뉴">
-      <a href="#apply">게시 신청</a><a href="#status">신청 현황 조회</a><a href="#board">게시 중인 공고</a><a href="#admin" id="tabAdmin" hidden>관리자 페이지</a>
+      <a href="#apply">게시 신청</a><a href="#status">신청 현황 조회</a><a href="#board" id="tabBoard" hidden>게시 중인 공고</a><a href="#admin" id="tabAdmin" hidden>관리자 페이지</a>
     </nav>
   </div>
 </header>
@@ -455,8 +455,14 @@ dl.kv .sec{grid-column:1/-1;font-weight:700;color:var(--ink);border-top:1px soli
 .post a{color:var(--acc);font-weight:600}
 </style>
 <section class="view" id="v-board" hidden>
-  <div class="head"><div><h2>게시 중인 공고</h2><p>커리어개발팀 검토를 거쳐 게시된 채용공고입니다.</p></div></div>
-  <div class="tools"><input id="bq" type="search" placeholder="기업명, 직무, 근무지 검색" aria-label="공고 검색"><select id="bt" aria-label="채용 형태"><option value="">전체 채용 형태</option><option>일반 채용</option><option>추천 채용</option><option>아르바이트</option><option>인턴</option><option>기타</option></select></div>
+  <div class="head"><div><h2>게시 중인 공고</h2><p>게시 중·마감·반려(취소)된 공고를 조건별로 모아 볼 수 있어요. (관리자 전용)</p></div></div>
+  <div class="bseg" id="bst" role="group" aria-label="게시 상태"><button type="button" data-b="" aria-pressed="true">전체 <em id="bcAll">0</em></button><button type="button" data-b="on" aria-pressed="false">📢 게시 중 <em id="bcOn">0</em></button><button type="button" data-b="end" aria-pressed="false">⏹️ 마감 <em id="bcEnd">0</em></button><button type="button" data-b="rej" aria-pressed="false">🚫 반려(취소) <em id="bcRej">0</em></button></div>
+  <div class="tools btools"><input id="bq" type="search" placeholder="공고 제목, 직무, 근무지 검색" aria-label="공고 검색">
+    <select id="bt" aria-label="채용 형태"><option value="">전체 채용 형태</option><option>일반 채용</option><option>추천 채용</option><option>아르바이트</option><option>인턴</option><option>기타</option></select>
+    <select id="borg" aria-label="기업명"><option value="">전체 기업</option></select>
+    <select id="bot" aria-label="기관 유형"><option value="">전체 기관 유형</option></select>
+    <select id="breq" aria-label="게시 요청 사항"><option value="">전체 게시 요청 사항</option><optgroup label="게시 대상 캠퍼스"><option value="c:서울캠퍼스">서울캠퍼스</option><option value="c:ERICA캠퍼스">ERICA캠퍼스</option><option value="c:양 캠퍼스">양 캠퍼스 모두</option></optgroup><optgroup label="희망 안내 경로"><option value="h:한양대학교 HY-CDP 채용 정보 게시판">HY-CDP 채용 정보 게시판</option><option value="h:한양대학교 포털(HY-in) 공지사항">포털(HY-in) 공지사항</option><option value="h:재학생 안내 메일·문자">재학생 안내 메일·문자</option><option value="h:관련 학과 전달">관련 학과 전달</option></optgroup></select>
+    <button type="button" class="btn sm" id="bReset">필터 초기화</button></div>
   <div id="boardList"><div class="empty">불러오는 중…</div></div>
 </section>
 
@@ -818,6 +824,11 @@ body{background:var(--page)}
 .memo .mrow{display:flex;gap:10px;align-items:baseline;margin-top:6px;flex-wrap:wrap}.memo .mrow+.mrow{padding-top:6px;border-top:1px dashed rgba(0,0,0,.08)}.memo .mt{flex:none;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
 .pubg{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-bottom:12px}.pubg>b{font-size:14px}.pubreq{font-size:12.5px;color:var(--mute)}.pubopts{grid-column:1/-1;display:grid;gap:6px}.pubopts label{display:flex;align-items:center;gap:8px;font-size:14px;background:#f6f7f9;border-radius:10px;padding:9px 12px;cursor:pointer}.pubopts label:has(input:checked){background:#eaf5ee;color:var(--hyd);font-weight:700}.pubopts input{accent-color:var(--hy);width:17px;height:17px}.pubopts em{font-style:normal;font-size:11.5px;font-weight:700;color:#8a5a00;background:#fff3d6;border-radius:6px;padding:2px 6px;margin-left:auto}
 .pubres{margin-top:10px;background:#eef7f1;border:1px solid #cfe6d7;border-radius:12px;padding:10px 14px;font-size:14px}.pubres>b{color:var(--hyd)}.pubres .prow{display:flex;gap:12px;margin-top:6px;align-items:baseline;flex-wrap:wrap}.pubres .pk{flex:none;width:76px;font-size:12.5px;color:var(--mute)}.pchips{display:flex;flex-wrap:wrap;gap:6px}.pchips i{font-style:normal;background:#fff;border:1px solid #cfe6d7;border-radius:999px;padding:2px 10px;font-size:13px}
+.bseg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:5px;background:#eceff2;border-radius:14px;margin-bottom:14px}.bseg button{border:0;background:transparent;border-radius:10px;min-height:40px;padding:8px 16px;font:inherit;font-weight:700;font-size:14.5px;color:#6b7684;cursor:pointer}.bseg button[aria-pressed=true]{background:#fff;color:var(--hyd);box-shadow:0 1px 3px rgba(0,0,0,.08)}.bseg em{font-style:normal;font-size:12.5px;margin-left:4px;color:inherit;opacity:.75;font-variant-numeric:tabular-nums}
+.btools select{flex:0 1 190px}.btools .btn{min-height:44px}
+.bpost .bhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.bpost.g-end,.bpost.g-rej{opacity:.88}.bpost.g-rej{background:#fffafa}
+.breq{display:grid;gap:4px;font-size:13px;background:#f6f7f9;border-radius:10px;padding:9px 11px;margin:8px 0}.breq>div{display:grid;grid-template-columns:84px 1fr;gap:6px}.breq span{color:var(--mute);font-size:12px}.breq .pub{color:var(--hyd);font-weight:700}.breq .rj{color:#b42318}
+.bopen{margin-top:8px;width:100%;justify-content:center}
 </style>
 <script>
 {
@@ -829,8 +840,8 @@ const fmtD=s=>s?String(s).replaceAll('-','.'):'';
 const fmtT=iso=>{if(!iso)return'';const d=new Date(iso);return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`};
 const localDate=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
 const dday=s=>{if(!s)return null;return Math.round((localDate(s)-localDate(todayStr()))/864e5)};
-const ST={submitted:['접수','s0'],review:['검토 중','s1'],revise:['보완 요청','s2'],posted:['게시 중','s3'],rejected:['반려','s4'],closed:['게시 종료','s5']};
-const badge=k=>`<span class="bd ${ST[k]?.[1]||'s0'}">${esc(ST[k]?.[0]||'접수')}</span>`;
+const ST={submitted:['접수','s0'],review:['검토 중','s1'],revise:['보완 요청','s2'],posted:['게시 중','s3'],rejected:['반려','s4'],closed:['게시 종료','s5']};const STX={...ST,cancelled:['신청 취소','s4']};
+const badge=k=>`<span class="bd ${STX[k]?.[1]||'s0'}">${esc(STX[k]?.[0]||'접수')}</span>`;
 const LBL=[['§','기업 정보'],['orgName','기업(기관)명'],['orgType','기관 유형'],['bizNo','사업자등록번호'],['ceo','대표자명'],['founded','설립연도'],['industry','업종'],['employees','상시 근로자 수'],['homepage','홈페이지'],['address','본사 소재지'],
 ['§','담당자 정보'],['contacts','담당자'],
 ['§','채용 정보'],['hireType','채용 형태'],['title','공고 제목'],['positions','모집 분야'],['empType','고용 형태'],['career','경력 구분'],['field','모집 직무'],['headcount','모집 인원'],['workplace','근무지'],['salary','급여 조건'],['r_count','추천 요청 인원'],['r_deadline','학교 추천 마감일'],['r_majors','추천 대상 학과·전공'],['r_target','추천 가능 대상'],['r_criteria','추천 자격 기준'],['r_form','추천서 양식'],['r_formFiles','추천서 양식 파일'],['i_type','인턴 유형'],['iperiod','인턴 기간'],['i_hours','근무 시간'],['i_convert','정규직 전환'],['i_convertNote','전환 조건'],['i_target','지원 대상'],['qualification','지원 자격'],['eligible','추가 지원 가능 대상자 확인'],['majors','우대 전공'],['preferred','우대 사항'],['process','전형 절차'],['period','접수 기간'],['applyMethod','접수 방법'],['applyUrl','접수처'],['postMgr','담당자'],['postContact','문의처'],['detail','상세 내용'],['attachments','첨부파일'],
@@ -854,7 +865,7 @@ let mine={},mineReady=false,myRev={},board=[],allApps=[],allRev={},editing=null,
 
 /* routing */
 const VIEWS=['apply','status','board','admin'];
-function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h)||(h==='admin'&&!staff))h='apply';
+function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h)||((h==='admin'||h==='board')&&!staff))h='apply';
   $$('.view').forEach(v=>v.hidden=v.id!=='v-'+h);
   $$('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));
 }
@@ -1187,24 +1198,39 @@ function memoHtml(r){const h=(r.hist||(r.at?[{status:r.status,at:r.at,note:r.not
 function renderStatus(){renderNoti();if(stView==='cal')renderCal();const el=$('#statusList');if(!db){el.innerHTML='<div class="empty">로그인한 상태에서 열면 신청 현황을 확인할 수 있습니다.</div>';return}
   const list=Object.values(mine).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
   if(!list.length){el.innerHTML=mineReady?'<div class="empty"><div class="eemo" aria-hidden="true">📭</div>아직 제출한 게시 신청이 없습니다.<br><a href="#apply">게시 신청서 작성하기</a></div>':'<div class="empty">불러오는 중…</div>';return}
-  el.innerHTML=`<div class="scroll" style="background:var(--bg);border-radius:12px;padding:0 12px"><table class="stack"><thead><tr><th>접수번호</th><th>공고</th><th>접수일</th><th>상태</th><th>관리</th></tr></thead><tbody>${list.map(a=>{const r=myRev[a.id]||{},s=r.status||'submitted',canEdit=s==='submitted'||s==='revise',canDel=s!=='posted';
+  el.innerHTML=`<div class="scroll" style="background:var(--bg);border-radius:12px;padding:0 12px"><table class="stack"><thead><tr><th>접수번호</th><th>공고</th><th>접수일</th><th>상태</th><th>관리</th></tr></thead><tbody>${list.map(a=>{const r=myRev[a.id]||{},s=a.cancelled?'cancelled':r.status||'submitted',canEdit=s==='submitted'||s==='revise',canDel=s!=='posted'&&s!=='cancelled'&&s!=='rejected'&&s!=='closed';
     return `<tr data-rowid="${esc(a.id)}"><td class="nw num">${esc(a.id)}</td><td><b>${esc(a.title)}</b><br><span style="color:var(--mute);font-size:14px">${esc(a.orgName)} · ${esc(a.empType)} · ${esc(period(a))}</span>${pubHtml(r,a)}${memoHtml(r)}<details class="more"><summary>신청 내용 보기</summary>${kv(a)}</details></td><td class="nw num">${fmtT(a.createdAt)}${a.revised?`<br><small style="color:var(--mute)">수정 ${fmtT(a.updatedAt)}</small>`:''}</td><td>${badge(s)}${r.at?`<br><small style="color:var(--mute)">${fmtT(r.at)}</small>`:''}</td><td><div class="acts">${canEdit?`<button class="btn sm" data-edit="${esc(a.id)}">수정</button>`:''}${canDel?`<button class="btn sm dan" data-del="${esc(a.id)}">신청 취소</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`}
 $('#statusList').addEventListener('click',async e=>{const ed=e.target.closest('[data-edit]'),de=e.target.closest('[data-del]');
   if(ed)startEdit(ed.dataset.edit);
   if(de){if(de.dataset.sure!=='1'){de.dataset.sure='1';de.textContent='한 번 더 누르면 취소';setTimeout(()=>{if(de.isConnected){de.dataset.sure='';de.textContent='신청 취소'}},4000);return}
-    if(!mineReady)return;const items={...mine};delete items[de.dataset.del];
+    if(!mineReady)return;const items={...mine};items[de.dataset.del]={...items[de.dataset.del],cancelled:true,cancelledAt:new Date().toISOString()};
     try{await db.doc('apps/'+uid).set({items,updatedAt:new Date().toISOString()});toast('신청을 취소했습니다.')}catch(_){toast('취소하지 못했습니다.')}}});
 
 /* board */
-function renderBoard(){const el=$('#boardList');if(!db){el.innerHTML='<div class="empty">로그인한 상태에서 열면 게시 중인 공고를 볼 수 있습니다.</div>';return}
-  const q=$('#bq').value.trim().toLowerCase(),t=$('#bt').value;
-  const list=board.filter(p=>(!t||p.hireType===t)&&(!q||[p.org,p.title,p.field,p.workplace].join(' ').toLowerCase().includes(q)))
-    .sort((a,b)=>{const da=a.rolling?9e9:dday(a.endDate),dbb=b.rolling?9e9:dday(b.endDate);const oa=da<0?1e10:da,ob=dbb<0?1e10:dbb;return oa-ob});
-  if(!list.length){el.innerHTML=`<div class="empty"><div class="eemo" aria-hidden="true">${board.length?'🔍':'🗂️'}</div>${board.length?'조건에 맞는 공고가 없습니다.':'현재 게시 중인 공고가 없습니다.'}</div>`;return}
-  el.innerHTML='<div class="posts">'+list.map(p=>{const d=p.rolling?null:dday(p.endDate);const dl=p.rolling?'상시':d<0?'마감':d===0?'D-Day':'D-'+d;
-    const link=/^https:\/\//i.test(p.applyUrl||'')?`<a href="${esc(p.applyUrl)}" target="_blank" rel="noopener">지원하기 →</a>`:(p.applyUrl?`<span style="font-size:13px;overflow-wrap:anywhere">${esc(p.applyUrl)}</span>`:'');
-    return `<article class="post"><div class="o">${esc(p.org)} · ${esc(p.orgType)}</div><h3>${esc(p.title)}</h3><div class="meta">${[p.hireType,p.empType!==p.hireType?p.empType:'',p.career].filter(Boolean).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}<span class="tag">${esc(p.campus)}</span></div><div style="font-size:14px">${esc(p.field)} · ${esc(p.headcount)}<br>${esc(p.workplace)}${p.i_start?`<br>인턴 기간 ${esc(fmtD(p.i_start))} ~ ${esc(fmtD(p.i_end))}`:''}</div>${p.postContact?`<div style="font-size:13px;color:var(--mute)">문의 ${esc(p.postContact)}</div>`:''}${attLinks(p)?`<div style="font-size:13px">${attLinks(p)}</div>`:''}<div class="row"><span class="num">${esc(period(p))}</span><span class="dd${d!=null&&d<0?' over':''}">${dl}</span></div>${link}</article>`}).join('')+'</div>'}
-$('#bq').addEventListener('input',renderBoard);$('#bt').addEventListener('change',renderBoard);
+let bState='';
+const bGroup=a=>{if(a.cancelled)return 'rej';const st=stOf(a);if(st==='rejected')return 'rej';if(st==='closed')return 'end';if(st==='posted'){const d=a.rolling?null:dday(a.endDate);return d!=null&&d<0?'end':'on'}return null};
+const BGL={on:['게시 중','s3'],end:['마감','s5'],rej:['반려','s4']};
+function selOpts(el,vals,all){const cur=el.value;el.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');if(cur&&!vals.includes(cur))el.value=''}
+function renderBoard(){const el=$('#boardList');if(!db||!staff){el.innerHTML='<div class="empty">관리자 계정으로 로그인하면 볼 수 있습니다.</div>';return}
+  const base=allApps.map(a=>({a,g:bGroup(a)})).filter(x=>x.g);
+  selOpts($('#borg'),[...new Set(base.map(x=>x.a.orgName).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ko')),'전체 기업');
+  selOpts($('#bot'),[...new Set(base.map(x=>x.a.orgType).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ko')),'전체 기관 유형');
+  const q=$('#bq').value.trim().toLowerCase(),t=$('#bt').value,org=$('#borg').value,ot=$('#bot').value,rq=$('#breq').value;
+  const pre=base.filter(({a})=>(!t||a.hireType===t)&&(!org||a.orgName===org)&&(!ot||a.orgType===ot)&&(!rq||(rq.startsWith('c:')?a.campus===rq.slice(2):reqChs(a).includes(rq.slice(2))))&&(!q||[a.orgName,a.title,a.field,a.workplace,...(a.positions||[]).map(x=>x.field||x.pos_field||'')].join(' ').toLowerCase().includes(q)));
+  const c={on:0,end:0,rej:0};pre.forEach(x=>c[x.g]++);$('#bcAll').textContent=pre.length;$('#bcOn').textContent=c.on;$('#bcEnd').textContent=c.end;$('#bcRej').textContent=c.rej;
+  const list=pre.filter(x=>!bState||x.g===bState).sort((x,y)=>{const o={on:0,end:1,rej:2};if(o[x.g]!==o[y.g])return o[x.g]-o[y.g];const da=x.a.rolling?9e9:dday(x.a.endDate),db2=y.a.rolling?9e9:dday(y.a.endDate);return x.g==='on'?da-db2:String(y.a.createdAt).localeCompare(String(x.a.createdAt))});
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="eemo" aria-hidden="true">${base.length?'🔍':'🗂️'}</div>${base.length?'조건에 맞는 공고가 없습니다.':'아직 게시·마감·반려된 공고가 없습니다.'}</div>`;return}
+  el.innerHTML='<div class="posts">'+list.map(({a,g})=>{const r=allRev[a._u]?.[a.id]||{},d=a.rolling?null:dday(a.endDate),dl=a.rolling?'상시':d==null?'':d<0?'마감':d===0?'D-Day':'D-'+d;
+    const P=g==='on'||g==='end'?(r.pub||pubDefault(a,{})):null,bl=a.cancelled?['취소','s4']:BGL[g];
+    const link=/^https:\/\//i.test(a.applyUrl||'')?`<a href="${esc(a.applyUrl)}" target="_blank" rel="noopener">접수처 열기 →</a>`:(a.applyUrl?`<span style="font-size:13px;overflow-wrap:anywhere">${esc(a.applyUrl)}</span>`:'');
+    return `<article class="post bpost g-${g}"><div class="bhd"><span class="bd ${bl[1]}">${bl[0]}</span><span class="num" style="color:var(--mute);font-size:12.5px">${esc(a.id)}</span></div><div class="o">${esc(a.orgName)}${a.orgType?' · '+esc(a.orgType):''}</div><h3>${esc(a.title)}</h3>
+      <div class="meta">${[a.hireType,a.empType&&a.empType!==a.hireType?a.empType:''].filter(Boolean).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>
+      <div class="breq"><div><span>요청 캠퍼스</span>${esc(a.campus==='양 캠퍼스'?'양 캠퍼스 모두':a.campus||'-')}</div><div><span>요청 안내 경로</span>${esc(reqChs(a).join(', ')||'-')}</div>${P?`<div class="pub"><span>게시 결과</span>${esc(pubCampTxt(P.campus||[]))} · ${esc((P.channels||[]).join(', '))}</div>`:''}${g==='rej'&&!a.cancelled&&cleanNote(r.note)?`<div class="rj"><span>반려 사유</span>${esc(cleanNote(r.note))}</div>`:''}${a.cancelled?`<div class="rj"><span>취소일</span>${esc(fmtT(a.cancelledAt))} 신청자 취소</div>`:''}</div>
+      <div class="row"><span class="num">${esc(period(a))}</span>${g==='on'?`<span class="dd">${dl}</span>`:''}</div>${g==='on'?link:''}<button type="button" class="btn sm bopen" data-open="${esc(a._u+'/'+a.id)}">관리자 페이지에서 열기</button></article>`}).join('')+'</div>'}
+$('#bq').addEventListener('input',renderBoard);['#bt','#borg','#bot','#breq'].forEach(x=>$(x).addEventListener('change',renderBoard));
+$('#bst').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;bState=b.dataset.b;$$('#bst [data-b]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderBoard()});
+$('#bReset').addEventListener('click',()=>{['#bq','#bt','#borg','#bot','#breq'].forEach(x=>$(x).value='');bState='';$$('#bst [data-b]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.b==='')));renderBoard()});
+$('#boardList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;selKey=b.dataset.open;location.hash='#admin';setTimeout(()=>{renderAdmin();$('#panel').scrollIntoView({behavior:'smooth'})},50)});
 
 /* admin */
 /* HY-CDP 게시글 */
@@ -1291,18 +1317,18 @@ function syncMailto(){const href=`mailto:${encodeURIComponent($('#mlTo').value.r
 $('#mailSheet').addEventListener('click',async e=>{const c=e.target.closest('[data-mc]');if(c){const v={to:$('#mlTo').value,subj:$('#mlSubj').value,body:$('#mlBody').value}[c.dataset.mc];navigator.clipboard.writeText(v).then(()=>toast({to:'받는 사람을',subj:'제목을',body:'본문을'}[c.dataset.mc]+' 복사했습니다.'),()=>toast('복사하지 못했습니다.'));return}
   if(e.target.closest('#mlDone')&&mailCur&&db){const k=mailCur.key,items={...mailSent};if(items[k])delete items[k];else items[k]={at:new Date().toISOString(),by:uid,to:$('#mlTo').value};
     try{await db.doc('mailog/sent').set({items});toast(items[k]?'보냄으로 표시했습니다.':'보냄 표시를 취소했습니다.');closeSheet($('#mailSheet'))}catch(_){toast('저장하지 못했습니다.')}}});
-const stOf=a=>allRev[a._u]?.[a.id]?.status||'submitted';
+const stOf=a=>a.cancelled?'cancelled':allRev[a._u]?.[a.id]?.status||'submitted';
 const isNew=a=>{const r=allRev[a._u]?.[a.id];return a.revised&&(!r||a.updatedAt>r.at)};
 const isTodo=a=>stOf(a)==='submitted'||isNew(a);
 const ddOf=a=>a.rolling||!a.endDate?null:dday(a.endDate);
 let admList=[];
 const MEMO=[['근무 조건 보완','근무 조건(근무시간·급여)을 구체적으로 기재해 주세요.','revise'],['접수처 확인','접수처 주소(URL·이메일)를 다시 확인해 주세요.','revise'],['게시 완료 안내','HY-CDP 채용 정보 게시판에 게시되었습니다.','posted'],['반려 안내','게시 기준에 맞지 않아 게시가 어렵습니다.','rejected']];
 function renderAdmin(){if(!staff)return;renderOutbox();loadProfiles();
-  const cnt={all:allApps.length,todo:0};for(const k in ST)cnt[k]=0;allApps.forEach(a=>{cnt[stOf(a)]++;if(isTodo(a))cnt.todo++});
-  const keys=[['all','전체'],['todo','처리 필요'],['submitted','접수'],['review','검토 중'],['revise','보완 요청'],['posted','게시 중'],['rejected','반려·종료']];
-  $('#stats').innerHTML=keys.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${filt===k}"${k==='todo'&&cnt.todo?' class="hot"':''}><b>${k==='rejected'?cnt.rejected+cnt.closed:cnt[k]}</b><span>${l}</span></button>`).join('');
+  const cnt={all:allApps.length,todo:0};for(const k in STX)cnt[k]=0;allApps.forEach(a=>{cnt[stOf(a)]++;if(isTodo(a))cnt.todo++});
+  const keys=[['all','전체'],['todo','처리 필요'],['submitted','접수'],['review','검토 중'],['revise','보완 요청'],['posted','게시 중'],['rejected','반려·종료·취소']];
+  $('#stats').innerHTML=keys.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${filt===k}"${k==='todo'&&cnt.todo?' class="hot"':''}><b>${k==='rejected'?cnt.rejected+cnt.closed+cnt.cancelled:cnt[k]}</b><span>${l}</span></button>`).join('');
   const q=$('#aq').value.trim().toLowerCase(),ht=$('#aht').value,so=$('#asort').value;
-  admList=allApps.filter(a=>{const s=stOf(a);return(filt==='all'||(filt==='todo'?isTodo(a):s===filt||(filt==='rejected'&&s==='closed')))&&(!ht||a.hireType===ht)&&(!q||[a.orgName,a.title,a.id,...contactsOf(a).map(c=>c.name)].join(' ').toLowerCase().includes(q))})
+  admList=allApps.filter(a=>{const s=stOf(a);return(filt==='all'||(filt==='todo'?isTodo(a):s===filt||(filt==='rejected'&&(s==='closed'||s==='cancelled'))))&&(!ht||a.hireType===ht)&&(!q||[a.orgName,a.title,a.id,...contactsOf(a).map(c=>c.name)].join(' ').toLowerCase().includes(q))})
     .sort((a,b)=>so==='due'?((ddOf(a)??1e9)<0?1e9:(ddOf(a)??1e9))-((ddOf(b)??1e9)<0?1e9:(ddOf(b)??1e9)):so==='org'?String(a.orgName).localeCompare(String(b.orgName),'ko'):b.createdAt.localeCompare(a.createdAt));
   $('#admTable tbody').innerHTML=admList.map(a=>{const k=a._u+'/'+a.id,d=ddOf(a);return `<tr data-k="${esc(k)}" class="${k===selKey?'sel':''}" tabindex="0"><td class="nw num">${fmtT(a.createdAt)}</td><td>${esc(a.orgName)}</td><td class="nw">${esc(a.hireType||'')}</td><td>${esc(a.title)}${isNew(a)?'<span class="new">수정됨</span>':''}</td><td class="nw num">${a.rolling?'상시':esc(fmtD(a.endDate))}${d!=null?`<br><small class="${d>=0&&d<=3?'urg':''}">${d<0?'마감':d===0?'D-Day':'D-'+d}</small>`:''}</td><td>${badge(stOf(a))}</td></tr>`}).join('');
   $('#admCount').textContent=`${admList.length}건`;
@@ -1392,15 +1418,15 @@ renderStatus();renderBoard();
   try{assetsNS=await claude.use('assets')}catch(_){}
   try{me=await user.me()}catch(_){}showGate(false);showAcct();
   if(!uid){clearTimeout(timer);conn('사용자 정보를 확인할 수 없습니다. 로그인 상태를 확인해 주세요.',1);return}
-  $('#tabAdmin').hidden=!staff;route();loadDraft();try{notiSeen=+(localStorage.getItem(notiKey())||0)}catch(_){}
+  $('#tabAdmin').hidden=!staff;$('#tabBoard').hidden=!staff;route();loadDraft();try{notiSeen=+(localStorage.getItem(notiKey())||0)}catch(_){}
   const ok=()=>{clearTimeout(timer);conn('')};
   const fail=()=>{clearTimeout(timer);conn('데이터를 불러오지 못했습니다. 새로고침해 주세요.',1)};
   db.doc('apps/'+uid).onSnapshot(s=>{ok();mine=s.exists?{...(s.data().items||{})}:{};if(!s.metadata?.fromCache)mineReady=true;renderStatus()},fail);
   db.doc('reviews/'+uid).onSnapshot(s=>{myRev=s.exists?{...(s.data().items||{})}:{};renderStatus()},()=>{});
   db.collection('board').onSnapshot(s=>{ok();board=s.docs.map(d=>({...d.data(),_id:d.id}));renderBoard()},fail);
   if(staff){
-    db.collection('apps').onSnapshot(s=>{allApps=[];for(const d of s.docs){const it=d.data().items||{};for(const k in it)allApps.push({...it[k],_u:d.id})}renderAdmin()},()=>{});
-    db.collection('reviews').onSnapshot(s=>{allRev={};for(const d of s.docs)allRev[d.id]={...(d.data().items||{})};renderAdmin()},()=>{});
+    db.collection('apps').onSnapshot(s=>{allApps=[];for(const d of s.docs){const it=d.data().items||{};for(const k in it)allApps.push({...it[k],_u:d.id})}renderAdmin();renderBoard()},()=>{});
+    db.collection('reviews').onSnapshot(s=>{allRev={};for(const d of s.docs)allRev[d.id]={...(d.data().items||{})};renderAdmin();renderBoard()},()=>{});
     db.doc('mailog/sent').onSnapshot(s=>{mailSent=s.exists?{...(s.data().items||{})}:{};renderOutbox()},()=>{});
     renderAdmin()}
 })();
