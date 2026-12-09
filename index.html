@@ -1423,7 +1423,7 @@ renderStatus();renderBoard();
   const fail=()=>{clearTimeout(timer);conn('데이터를 불러오지 못했습니다. 새로고침해 주세요.',1)};
   db.doc('apps/'+uid).onSnapshot(s=>{ok();mine=s.exists?{...(s.data().items||{})}:{};if(!s.metadata?.fromCache)mineReady=true;renderStatus()},fail);
   db.doc('reviews/'+uid).onSnapshot(s=>{myRev=s.exists?{...(s.data().items||{})}:{};renderStatus()},()=>{});
-  db.collection('board').onSnapshot(s=>{ok();board=s.docs.map(d=>({...d.data(),_id:d.id}));renderBoard()},fail);
+  if(staff)db.collection('board').onSnapshot(s=>{board=s.docs.map(d=>({...d.data(),_id:d.id}))},()=>{});
   if(staff){
     db.collection('apps').onSnapshot(s=>{allApps=[];for(const d of s.docs){const it=d.data().items||{};for(const k in it)allApps.push({...it[k],_u:d.id})}renderAdmin();renderBoard()},()=>{});
     db.collection('reviews').onSnapshot(s=>{allRev={};for(const d of s.docs)allRev[d.id]={...(d.data().items||{})};renderAdmin();renderBoard()},()=>{});

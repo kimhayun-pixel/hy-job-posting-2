@@ -16,9 +16,9 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow write: if isAdmin();
     }
-    // 게시 중인 공고: 로그인한 누구나 읽기, 관리자가 쓰기
+    // 게시 공고: 관리자만
     match /board/{id} {
-      allow read: if signedIn();
+      allow read: if isAdmin();
       allow write: if isAdmin();
     }
     // 메일 발송 기록: 관리자 전용
