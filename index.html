@@ -394,11 +394,11 @@ fieldset.ok>legend{background:#eaf5ee}
       </ol>
     </div>
     <div class="card warn"><h3><span class="emo" aria-hidden="true">🚫</span>게시가 어려운 공고</h3>
-      <ul class="dot">
-        <li>다단계·불법 영업 등 채용을 가장한 모집</li>
-        <li>성별·연령·출신지 등 차별 소지가 있는 조건</li>
-        <li>지원자에게 비용을 요구하거나 근로 조건이 불명확한 공고</li>
-        <li>직무와 무관한 개인정보를 과도하게 요구하는 공고</li>
+      <ul class="banl">
+        <li><i aria-hidden="true">🎭</i><span><b>채용을 가장한 영업</b>다단계·불법 영업 목적의 모집</span></li>
+        <li><i aria-hidden="true">⚖️</i><span><b>차별적 조건</b>성별·연령·출신지 등 제한</span></li>
+        <li><i aria-hidden="true">💸</i><span><b>불명확한 근로 조건</b>비용 요구·근로 조건 미기재</span></li>
+        <li><i aria-hidden="true">🔒</i><span><b>과도한 개인정보 요구</b>직무와 무관한 정보 수집</span></li>
       </ul>
     </div>
     <div class="card"><h3><span class="emo" aria-hidden="true">💡</span>작성 도움말</h3>
@@ -812,6 +812,7 @@ body{background:var(--page)}
 @media(max-width:600px){.top .tabs{display:flex}.top .tabs{width:auto}.top .tabs a{min-width:0;flex:1 0 auto;padding:10px 12px;font-size:14px}}
 .opts.opts2{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media(max-width:600px){.opts.opts2{grid-template-columns:1fr!important}}
 .gnote{display:flex;gap:10px;align-items:flex-start;background:#fff6e0;border:1.5px solid #f2c75c;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:#5b4300}.gnote[hidden]{display:none!important}.gnote b{color:#8a5a00}.gnote small{color:#7a6230;font-size:12.5px}
+.banl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.banl li{display:flex;gap:12px;align-items:center;background:#fdf3f2;border-radius:12px;padding:11px 12px}.banl i{font-style:normal;font-size:18px;width:34px;height:34px;flex:none;display:grid;place-items:center;background:#fff;border-radius:10px}.banl span{display:grid;gap:2px;font-size:13px;color:var(--mute);line-height:1.45}.banl b{font-size:14px;color:var(--ink)}
 </style>
 <script>
 {
