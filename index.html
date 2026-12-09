@@ -804,6 +804,12 @@ body{background:var(--page)}
 @media(max-width:600px){.glog{flex-direction:column}}
 .top .org{display:flex;align-items:center;gap:10px;color:#0e4a84;font-size:clamp(19px,2.2vw,23px);font-weight:800;letter-spacing:-.01em;margin-bottom:10px}.orglogo{width:1.6em;height:1.6em;flex:none}
 .top p.lead2{margin-top:6px}
+/* segmented tabs */
+.top .tabs{display:inline-flex;width:fit-content;gap:4px;margin:26px 0 20px;padding:5px;background:#eceff2;border-radius:14px;max-width:100%;overflow-x:auto}
+.top .tabs a{flex:none;display:flex;align-items:center;justify-content:center;min-width:132px;min-height:44px;padding:10px 20px;border-radius:10px;font-size:15px;font-weight:700;color:#6b7684;background:transparent}
+.top .tabs a:hover{background:rgba(255,255,255,.55);color:var(--ink)}
+.top .tabs a[aria-current=page]{background:#fff;color:var(--hyd);box-shadow:0 1px 3px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.05)}
+@media(max-width:600px){.top .tabs{display:flex}.top .tabs{width:auto}.top .tabs a{min-width:0;flex:1 0 auto;padding:10px 12px;font-size:14px}}
 </style>
 <script>
 {
