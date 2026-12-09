@@ -816,6 +816,8 @@ body{background:var(--page)}
 .banl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.banl li{display:flex;gap:12px;align-items:center;background:#fdf3f2;border-radius:12px;padding:11px 12px}.banl i{font-style:normal;font-size:18px;width:34px;height:34px;flex:none;display:grid;place-items:center;background:#fff;border-radius:10px}.banl span{display:grid;gap:2px;font-size:13px;color:var(--mute);line-height:1.45}.banl b{font-size:14px;color:var(--ink)}
 .autosv{margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#f2f7f4;display:grid;gap:6px;font-size:12.5px;color:#4e5968;line-height:1.4}.autosv .err{color:var(--err)}.autosv button{justify-self:start;border:1px solid #cfe3d6;background:#fff;color:var(--hyd);font:inherit;font-weight:700;font-size:12.5px;border-radius:8px;padding:5px 10px;cursor:pointer}.autosv button:hover{background:#eaf5ee}
 .memo .mrow{display:flex;gap:10px;align-items:baseline;margin-top:6px;flex-wrap:wrap}.memo .mrow+.mrow{padding-top:6px;border-top:1px dashed rgba(0,0,0,.08)}.memo .mt{flex:none;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pubg{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-bottom:12px}.pubg>b{font-size:14px}.pubreq{font-size:12.5px;color:var(--mute)}.pubopts{grid-column:1/-1;display:grid;gap:6px}.pubopts label{display:flex;align-items:center;gap:8px;font-size:14px;background:#f6f7f9;border-radius:10px;padding:9px 12px;cursor:pointer}.pubopts label:has(input:checked){background:#eaf5ee;color:var(--hyd);font-weight:700}.pubopts input{accent-color:var(--hy);width:17px;height:17px}.pubopts em{font-style:normal;font-size:11.5px;font-weight:700;color:#8a5a00;background:#fff3d6;border-radius:6px;padding:2px 6px;margin-left:auto}
+.pubres{margin-top:10px;background:#eef7f1;border:1px solid #cfe6d7;border-radius:12px;padding:10px 14px;font-size:14px}.pubres>b{color:var(--hyd)}.pubres .prow{display:flex;gap:12px;margin-top:6px;align-items:baseline;flex-wrap:wrap}.pubres .pk{flex:none;width:76px;font-size:12.5px;color:var(--mute)}.pchips{display:flex;flex-wrap:wrap;gap:6px}.pchips i{font-style:normal;background:#fff;border:1px solid #cfe6d7;border-radius:999px;padding:2px 10px;font-size:13px}
 </style>
 <script>
 {
@@ -1177,6 +1179,8 @@ function setStView(v){stView=v;$$('#stSeg [data-sv]').forEach(b=>b.setAttribute(
 $('#stSeg').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(b)setStView(b.dataset.sv)});
 const cleanNote=t=>String(t||'').replace(/\s*감사합니다\.?/g,'').trim();
 const fmtDT=iso=>{if(!iso)return'';const d=new Date(iso);return `${fmtT(iso)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function pubHtml(r){if(!r.pub||r.status!=='posted')return '';const P=r.pub;
+  return `<div class="pubres"><b>📢 게시 결과</b><div class="prow"><span class="pk">게시 캠퍼스</span><span>${esc(pubCampTxt(P.campus||[]))}</span></div><div class="prow"><span class="pk">안내 경로</span><span class="pchips">${(P.channels||[]).map(c=>`<i>${esc(c)}</i>`).join('')}</span></div></div>`}
 function memoHtml(r){const h=(r.hist||(r.at?[{status:r.status,at:r.at,note:r.note}]:[])).filter(x=>cleanNote(x.note)).slice().sort((x,y)=>y.at.localeCompare(x.at));
   if(!h.length&&cleanNote(r.note))h.push({at:r.at||'',note:r.note});if(!h.length)return '';
   return `<div class="memo"><b>커리어개발팀 안내</b>${h.map(x=>`<div class="mrow"><span class="mt">📨 ${fmtDT(x.at)}</span><span>${esc(cleanNote(x.note))}</span></div>`).join('')}</div>`}
@@ -1184,7 +1188,7 @@ function renderStatus(){renderNoti();if(stView==='cal')renderCal();const el=$('#
   const list=Object.values(mine).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
   if(!list.length){el.innerHTML=mineReady?'<div class="empty"><div class="eemo" aria-hidden="true">📭</div>아직 제출한 게시 신청이 없습니다.<br><a href="#apply">게시 신청서 작성하기</a></div>':'<div class="empty">불러오는 중…</div>';return}
   el.innerHTML=`<div class="scroll" style="background:var(--bg);border-radius:12px;padding:0 12px"><table class="stack"><thead><tr><th>접수번호</th><th>공고</th><th>접수일</th><th>상태</th><th>관리</th></tr></thead><tbody>${list.map(a=>{const r=myRev[a.id]||{},s=r.status||'submitted',canEdit=s==='submitted'||s==='revise',canDel=s!=='posted';
-    return `<tr data-rowid="${esc(a.id)}"><td class="nw num">${esc(a.id)}</td><td><b>${esc(a.title)}</b><br><span style="color:var(--mute);font-size:14px">${esc(a.orgName)} · ${esc(a.empType)} · ${esc(period(a))}</span>${memoHtml(r)}<details class="more"><summary>신청 내용 보기</summary>${kv(a)}</details></td><td class="nw num">${fmtT(a.createdAt)}${a.revised?`<br><small style="color:var(--mute)">수정 ${fmtT(a.updatedAt)}</small>`:''}</td><td>${badge(s)}${r.at?`<br><small style="color:var(--mute)">${fmtT(r.at)}</small>`:''}</td><td><div class="acts">${canEdit?`<button class="btn sm" data-edit="${esc(a.id)}">수정</button>`:''}${canDel?`<button class="btn sm dan" data-del="${esc(a.id)}">신청 취소</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`}
+    return `<tr data-rowid="${esc(a.id)}"><td class="nw num">${esc(a.id)}</td><td><b>${esc(a.title)}</b><br><span style="color:var(--mute);font-size:14px">${esc(a.orgName)} · ${esc(a.empType)} · ${esc(period(a))}</span>${pubHtml(r)}${memoHtml(r)}<details class="more"><summary>신청 내용 보기</summary>${kv(a)}</details></td><td class="nw num">${fmtT(a.createdAt)}${a.revised?`<br><small style="color:var(--mute)">수정 ${fmtT(a.updatedAt)}</small>`:''}</td><td>${badge(s)}${r.at?`<br><small style="color:var(--mute)">${fmtT(r.at)}</small>`:''}</td><td><div class="acts">${canEdit?`<button class="btn sm" data-edit="${esc(a.id)}">수정</button>`:''}${canDel?`<button class="btn sm dan" data-del="${esc(a.id)}">신청 취소</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`}
 $('#statusList').addEventListener('click',async e=>{const ed=e.target.closest('[data-edit]'),de=e.target.closest('[data-del]');
   if(ed)startEdit(ed.dataset.edit);
   if(de){if(de.dataset.sure!=='1'){de.dataset.sure='1';de.textContent='한 번 더 누르면 취소';setTimeout(()=>{if(de.isConnected){de.dataset.sure='';de.textContent='신청 취소'}},4000);return}
@@ -1265,7 +1269,7 @@ function mailDraft(a,ev){const org=String(a.orgName||'').replace(/^\[견본\]\s*
   const subj=`[한양대학교 커리어개발팀] ${MAILK[ev.k]} 안내 - ${a.title}`;
   const msg={apply:`요청하신 채용공고 게시 신청이 정상적으로 접수되었습니다.\n커리어개발팀에서 내용을 검토한 뒤 결과를 다시 안내드리겠습니다.`,
     revise:`게시 신청하신 공고에 대해 아래와 같이 보완을 요청드립니다.\n보완 내용을 반영하여 '신청 현황 조회'에서 신청서를 수정해 주시기 바랍니다.${ev.note?`\n\n[보완 요청 사항]\n${ev.note}`:''}`,
-    posted:`게시 신청하신 공고가 한양대학교 HY-CDP 채용 정보 게시판에 게시되었습니다.\n재학생·졸업생에게 안내가 시작되었습니다.`,
+    posted:`게시 신청하신 공고가 아래와 같이 게시되었습니다.${r.pub?`\n\n· 게시 캠퍼스: ${pubCampTxt(r.pub.campus||[])}\n· 안내 경로: ${(r.pub.channels||[]).join(', ')}`:''}\n\n한양대학교 학생에게 안내가 시작되었습니다.`,
     d1:`게시 중인 공고의 접수가 내일(${fmtD(a.endDate)}) 마감됩니다.\n마감일 연장이나 변경이 필요하시면 커리어개발팀으로 연락 주시기 바랍니다.`,
     closed:`게시하신 공고의 접수 기간이 종료되어 게시가 마감되었습니다.\n이용해 주셔서 감사합니다.`,
     rejected:`검토 결과, 게시 신청하신 공고는 게시가 어렵게 되었습니다.${ev.note?`\n\n[사유]\n${ev.note}`:''}\n문의 사항이 있으시면 커리어개발팀으로 연락 주시기 바랍니다.`}[ev.k];
@@ -1310,9 +1314,15 @@ const pick=tr=>{if(tr){selKey=tr.dataset.k;renderAdmin();if(innerWidth<1000)$('#
 $('#admTable').addEventListener('click',e=>pick(e.target.closest('tr[data-k]')));
 $('#admTable').addEventListener('keydown',e=>{if(e.key==='Enter')pick(e.target.closest('tr[data-k]'))});
 let pend=null;
+const CAMPS=['서울캠퍼스','ERICA캠퍼스'],CHS=['한양대학교 HY-CDP 채용 정보 게시판','한양대학교 포털(HY-in) 공지사항','재학생 안내 메일·문자','관련 학과 전달'];
+const chName=c=>c==='채용정보 게시판'||/HY-CDP/.test(c)?'한양대학교 HY-CDP 채용 정보 게시판':c;
+const reqCamps=a=>a.campus==='양 캠퍼스'?[...CAMPS]:a.campus?[a.campus]:[];
+const reqChs=a=>[...new Set((a.channels||[]).map(chName))];
+function pubDefault(a,r){if(r.pub)return {campus:[...(r.pub.campus||[])],channels:[...(r.pub.channels||[])]};const ch=reqChs(a);if(!ch.includes(CHS[0]))ch.unshift(CHS[0]);return {campus:reqCamps(a),channels:ch}}
+const pubCampTxt=c=>c.length===2?'서울·ERICA 양 캠퍼스':c.join('');
 function renderPanel(){const p=$('#panel');const a=allApps.find(x=>x._u+'/'+x.id===selKey);
   if(!a){p.innerHTML='<div class="empty" style="border:0">왼쪽 목록에서 신청을 선택하면<br>신청 내용과 처리 메뉴가 여기에 표시됩니다.</div>';return}
-  const r=allRev[a._u]?.[a.id]||{};if(!pend||pend.k!==selKey)pend={k:selKey,status:r.status||'submitted',note:r.note||''};
+  const r=allRev[a._u]?.[a.id]||{};if(!pend||pend.k!==selKey)pend={k:selKey,status:r.status||'submitted',note:r.note||'',pub:pubDefault(a,r)};
   const idx=admList.findIndex(x=>x._u+'/'+x.id===selKey),hist=(r.hist||(r.at?[{status:r.status,note:r.note,at:r.at}]:[])).slice().reverse();
   p.innerHTML=`<div class="pnav"><span class="num">${idx+1} / ${admList.length}</span><button type="button" class="btn sm" data-nav="-1"${idx<=0?' disabled':''}>‹ 이전</button><button type="button" class="btn sm" data-nav="1"${idx<0||idx>=admList.length-1?' disabled':''}>다음 ›</button></div>
   <div class="phead"><div class="num" style="color:var(--mute);font-size:13px">${esc(a.id)} · 접수 ${fmtT(a.createdAt)}${a.revised?` · 수정 ${fmtT(a.updatedAt)}`:''}</div><h3>${esc(a.title)}</h3><div>${esc(a.orgName)}</div>
@@ -1324,6 +1334,9 @@ function renderPanel(){const p=$('#panel');const a=allApps.find(x=>x._u+'/'+x.id
     <textarea id="note" placeholder="보완 요청 사항, 반려 사유, 게시 안내 등">${esc(pend.note)}</textarea>
     <small style="color:var(--mute);display:block;margin:4px 0 10px">‘게시 중’으로 저장하면 ‘게시 중인 공고’에 등록되고, 다른 상태로 바꾸면 내려갑니다.</small>
     <div class="btns"><button class="btn pri" type="button" id="saveRev">처리 결과 저장</button><button class="btn sm" type="button" id="copyApp">신청서 텍스트 복사</button></div></div>
+  <div class="pbox pubbox"><h4>📌 게시 방법 결정</h4><p class="lead" style="margin:0 0 10px;font-size:13.5px">기업이 신청한 내용 중 실제로 게시·안내할 항목을 골라 주세요. ‘게시 중’으로 저장하면 기업 담당자의 ‘신청 현황 조회’에 표시돼요.</p>
+    <div class="pubg"><b>게시 캠퍼스</b><span class="pubreq">신청: ${esc(a.campus==='양 캠퍼스'?'양 캠퍼스 모두':a.campus||'-')}</span><div class="pubopts">${CAMPS.map(c=>`<label><input type="checkbox" data-pc="${esc(c)}"${pend.pub.campus.includes(c)?' checked':''}> ${esc(c)}${reqCamps(a).includes(c)?'<em>신청</em>':''}</label>`).join('')}</div></div>
+    <div class="pubg"><b>안내 경로</b><span class="pubreq">기업이 신청한 경로 중 가능한 것을 선택</span><div class="pubopts">${[...new Set([CHS[0],...reqChs(a)])].map(c=>`<label><input type="checkbox" data-ph="${esc(c)}"${pend.pub.channels.includes(c)?' checked':''}> ${esc(c)}${reqChs(a).includes(c)?'<em>신청</em>':''}</label>`).join('')}</div></div></div>
   <div class="pbox cdpbox"><h4>HY-CDP 게시글</h4><p class="lead" style="margin:0 0 10px;font-size:14px">신청 내용을 경력개발사이트 채용 공고 게시판 형식으로 정리해 드려요.</p><button class="btn cdpbtn" type="button" id="mkCdp">HY-CDP 게시글 만들기</button></div>
   <div class="pbox"><h4>처리 이력</h4>${hist.length?`<ol class="hist">${hist.map(h=>`<li><span class="num">${fmtT(h.at)}</span>${badge(h.status)}${h.note?`<div>${esc(h.note)}</div>`:''}</li>`).join('')}</ol>`:'<p class="lead" style="margin:0">아직 처리 이력이 없습니다.</p>'}</div>
   <div class="pbox"><h4>기업 담당자 연락처</h4><div class="pcon">${contactsOf(a).map((c,i)=>`<div><b>${esc(c.name)}</b> <span style="color:var(--mute)">${esc([c.dept,c.pos].filter(Boolean).join(' '))}</span><br><span class="sel">${esc([c.phone1,c.phone2].filter(Boolean).join(' · '))}</span><br><span class="sel">${esc(c.email)}</span></div>`).join('')||'<p class="lead">등록된 담당자가 없습니다.</p>'}</div></div>
@@ -1332,13 +1345,15 @@ function renderPanel(){const p=$('#panel');const a=allApps.find(x=>x._u+'/'+x.id
   p.querySelector('.memos').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const t=$('#note');const m=MEMO[+b.dataset.m];t.value=(t.value.trim()?t.value.trim()+'\n':'')+m[1];pend.note=t.value;const st=m[2];if(st){pend.status=st;p.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===st))}});
   p.querySelector('.pnav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b||b.disabled)return;const n=admList[idx+ +b.dataset.nav];if(n){selKey=n._u+'/'+n.id;renderAdmin();p.scrollTop=0}});
   $('#note').addEventListener('input',e=>pend.note=e.target.value);
+  p.querySelector('.pubbox').addEventListener('change',()=>{pend.pub={campus:[...p.querySelectorAll('[data-pc]:checked')].map(x=>x.dataset.pc),channels:[...p.querySelectorAll('[data-ph]:checked')].map(x=>x.dataset.ph)}});
   $('#copyApp').addEventListener('click',()=>navigator.clipboard.writeText(`[접수번호 ${a.id}]\n`+plain(a)).then(()=>toast('신청서 내용을 복사했습니다.'),()=>toast('복사하지 못했습니다.')));
   $('#saveRev').addEventListener('click',()=>saveReview(a));$('#mkCdp').addEventListener('click',()=>openCdp(a))}
-async function saveReview(a){const btn=$('#saveRev');btn.disabled=true;const now=new Date().toISOString(),st=pend.status,note=pend.note.trim();
+async function saveReview(a){const btn=$('#saveRev');btn.disabled=true;const now=new Date().toISOString(),st=pend.status,note=pend.note.trim(),pub=pend.pub;
+  if(st==='posted'&&(!pub.campus.length||!pub.channels.length)){toast('게시할 캠퍼스와 안내 경로를 하나 이상 선택해 주세요.');btn.disabled=false;return}
   const prev=allRev[a._u]?.[a.id]||{},hist=[...(prev.hist||(prev.at?[{status:prev.status,note:prev.note||'',at:prev.at}]:[])),{status:st,note,at:now}].slice(-30);
-  try{await db.doc('reviews/'+a._u).set({items:{...(allRev[a._u]||{}),[a.id]:{status:st,note,at:now,hist}}});
+  try{await db.doc('reviews/'+a._u).set({items:{...(allRev[a._u]||{}),[a.id]:{status:st,note,at:now,hist,pub:{...pub,at:now}}}});
     const bref=db.doc('board/'+a._u+'_'+a.id);
-    if(st==='posted'){const pick=['org','orgType','hireType','title','empType','career','i_start','i_end','field','headcount','workplace','startDate','endDate','rolling','applyUrl','campus','postMgr','postContact','attachments'];const o={postedAt:now};pick.forEach(k=>o[k]=k==='org'?a.orgName:(a[k]??''));await bref.set(o)}
+    if(st==='posted'){const pick=['org','orgType','hireType','title','empType','career','i_start','i_end','field','headcount','workplace','startDate','endDate','rolling','applyUrl','campus','postMgr','postContact','attachments'];const o={postedAt:now};pick.forEach(k=>o[k]=k==='org'?a.orgName:(a[k]??''));o.campus=pub.campus.length===2?'양 캠퍼스':pub.campus[0]||a.campus;o.pubChannels=pub.channels;await bref.set(o)}
     else await bref.delete().catch(()=>{});
     toast(`‘${ST[st][0]}’(으)로 저장했습니다.`);pend=null}
   catch(_){toast('저장하지 못했습니다. 편집 권한을 확인해 주세요.')}finally{btn.disabled=false}}
