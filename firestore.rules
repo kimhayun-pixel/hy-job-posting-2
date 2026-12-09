@@ -1,0 +1,34 @@
+rules_version = '2';
+// ★ 아래 관리자 이메일을 firebase-config.js 의 HY_ADMIN_EMAILS 와 똑같이 맞춰 주세요.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email != null &&
+        request.auth.token.email.lower() in ['career@hanyang.ac.kr'];
+    }
+    // 기업이 낸 신청서: 본인 것만 읽고 쓰기, 관리자는 전부
+    match /apps/{uid} {
+      allow read, write: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+    // 처리 결과: 본인은 읽기만, 관리자가 쓰기
+    match /reviews/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+    // 게시 중인 공고: 로그인한 누구나 읽기, 관리자가 쓰기
+    match /board/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    // 메일 발송 기록: 관리자 전용
+    match /mailog/{id} {
+      allow read, write: if isAdmin();
+    }
+    // 로그인한 사람의 이메일·이름 (메일 받는 주소 확인용)
+    match /profiles/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}
