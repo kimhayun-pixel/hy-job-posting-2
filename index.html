@@ -815,6 +815,7 @@ body{background:var(--page)}
 .gnote{display:flex;gap:10px;align-items:flex-start;background:#fff6e0;border:1.5px solid #f2c75c;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:#5b4300}.gnote[hidden]{display:none!important}.gnote b{color:#8a5a00}.gnote small{color:#7a6230;font-size:12.5px}
 .banl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.banl li{display:flex;gap:12px;align-items:center;background:#fdf3f2;border-radius:12px;padding:11px 12px}.banl i{font-style:normal;font-size:18px;width:34px;height:34px;flex:none;display:grid;place-items:center;background:#fff;border-radius:10px}.banl span{display:grid;gap:2px;font-size:13px;color:var(--mute);line-height:1.45}.banl b{font-size:14px;color:var(--ink)}
 .autosv{margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#f2f7f4;display:grid;gap:6px;font-size:12.5px;color:#4e5968;line-height:1.4}.autosv .err{color:var(--err)}.autosv button{justify-self:start;border:1px solid #cfe3d6;background:#fff;color:var(--hyd);font:inherit;font-weight:700;font-size:12.5px;border-radius:8px;padding:5px 10px;cursor:pointer}.autosv button:hover{background:#eaf5ee}
+.memo .mrow{display:flex;gap:10px;align-items:baseline;margin-top:6px;flex-wrap:wrap}.memo .mrow+.mrow{padding-top:6px;border-top:1px dashed rgba(0,0,0,.08)}.memo .mt{flex:none;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
 </style>
 <script>
 {
@@ -1110,7 +1111,7 @@ function evtsFor(a,r){const N=[],t=todayStr(),hist=(r.hist||(r.at?[{status:r.sta
     N.push({at:a.createdAt,e:'📮',k:'apply',h:'접수 완료',m:`${T} 게시 신청이 접수되었어요. 접수번호 ${a.id}`,id:a.id});
     let everPosted=false,closedAt=null;
     hist.forEach(x=>{if(x.status==='revise')N.push({at:x.at,e:'✏️',k:'revise',h:'보완 요청',m:`${T}에 보완 요청이 도착했어요.${x.note?' “'+x.note+'”':''}`,id:a.id,note:x.note});
-      if(x.status==='posted'){everPosted=true;N.push({at:x.at,e:'📢',k:'posted',h:'게시 시작',m:`${T} 공고가 HY-CDP 게시판에 게시되었어요.`,id:a.id})}
+      if(x.status==='posted'){everPosted=true;N.push({at:x.at,e:'📢',k:'posted',h:'게시 시작',m:`${T} 공고가 HY-CDP 채용 정보 게시판에 게시되었어요.`,id:a.id})}
       if(x.status==='rejected')N.push({at:x.at,e:'🚫',k:'rejected',h:'게시 반려',m:`${T} 공고는 게시가 어려워요.${x.note?' 사유: '+x.note:''}`,id:a.id,note:x.note});
       if(x.status==='closed'){closedAt=x.at;N.push({at:x.at,e:'🏁',k:'closed',h:'게시 마감',m:`${T} 공고 게시가 마감되었어요.`,id:a.id})}});
     const cur=r.status||'submitted';
@@ -1174,16 +1175,21 @@ $('#statusCal').addEventListener('click',e=>{const pf=e.target.closest('[data-pf
   const g=e.target.closest('[data-goid]');if(g){setStView('list');const row=$(`#statusList [data-rowid="${CSS.escape(g.dataset.goid)}"]`);if(row){row.scrollIntoView({behavior:'smooth',block:'center'});row.classList.add('flash');const det=row.querySelector('details');if(det)det.open=true;setTimeout(()=>row.classList.remove('flash'),1600)}}});
 function setStView(v){stView=v;$$('#stSeg [data-sv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sv===v)));$('#statusList').hidden=v!=='list';$('#statusCal').hidden=v!=='cal';if(v==='cal')renderCal()}
 $('#stSeg').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(b)setStView(b.dataset.sv)});
+const cleanNote=t=>String(t||'').replace(/\s*감사합니다\.?/g,'').trim();
+const fmtDT=iso=>{if(!iso)return'';const d=new Date(iso);return `${fmtT(iso)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function memoHtml(r){const h=(r.hist||(r.at?[{status:r.status,at:r.at,note:r.note}]:[])).filter(x=>cleanNote(x.note)).slice().sort((x,y)=>y.at.localeCompare(x.at));
+  if(!h.length&&cleanNote(r.note))h.push({at:r.at||'',note:r.note});if(!h.length)return '';
+  return `<div class="memo"><b>커리어개발팀 안내</b>${h.map(x=>`<div class="mrow"><span class="mt">📨 ${fmtDT(x.at)}</span><span>${esc(cleanNote(x.note))}</span></div>`).join('')}</div>`}
 function renderStatus(){renderNoti();if(stView==='cal')renderCal();const el=$('#statusList');if(!db){el.innerHTML='<div class="empty">로그인한 상태에서 열면 신청 현황을 확인할 수 있습니다.</div>';return}
   const list=Object.values(mine).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
   if(!list.length){el.innerHTML=mineReady?'<div class="empty"><div class="eemo" aria-hidden="true">📭</div>아직 제출한 게시 신청이 없습니다.<br><a href="#apply">게시 신청서 작성하기</a></div>':'<div class="empty">불러오는 중…</div>';return}
   el.innerHTML=`<div class="scroll" style="background:var(--bg);border-radius:12px;padding:0 12px"><table class="stack"><thead><tr><th>접수번호</th><th>공고</th><th>접수일</th><th>상태</th><th>관리</th></tr></thead><tbody>${list.map(a=>{const r=myRev[a.id]||{},s=r.status||'submitted',canEdit=s==='submitted'||s==='revise',canDel=s!=='posted';
-    return `<tr data-rowid="${esc(a.id)}"><td class="nw num">${esc(a.id)}</td><td><b>${esc(a.title)}</b><br><span style="color:var(--mute);font-size:14px">${esc(a.orgName)} · ${esc(a.empType)} · ${esc(period(a))}</span>${r.note?`<div class="memo"><b>커리어개발팀 안내</b> ${esc(r.note)}</div>`:''}<details class="more"><summary>신청 내용 보기</summary>${kv(a)}</details></td><td class="nw num">${fmtT(a.createdAt)}${a.revised?`<br><small style="color:var(--mute)">수정 ${fmtT(a.updatedAt)}</small>`:''}</td><td>${badge(s)}${r.at?`<br><small style="color:var(--mute)">${fmtT(r.at)}</small>`:''}</td><td><div class="acts">${canEdit?`<button class="btn sm" data-edit="${esc(a.id)}">수정</button>`:''}${canDel?`<button class="btn sm dan" data-del="${esc(a.id)}">신청 철회</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`}
+    return `<tr data-rowid="${esc(a.id)}"><td class="nw num">${esc(a.id)}</td><td><b>${esc(a.title)}</b><br><span style="color:var(--mute);font-size:14px">${esc(a.orgName)} · ${esc(a.empType)} · ${esc(period(a))}</span>${memoHtml(r)}<details class="more"><summary>신청 내용 보기</summary>${kv(a)}</details></td><td class="nw num">${fmtT(a.createdAt)}${a.revised?`<br><small style="color:var(--mute)">수정 ${fmtT(a.updatedAt)}</small>`:''}</td><td>${badge(s)}${r.at?`<br><small style="color:var(--mute)">${fmtT(r.at)}</small>`:''}</td><td><div class="acts">${canEdit?`<button class="btn sm" data-edit="${esc(a.id)}">수정</button>`:''}${canDel?`<button class="btn sm dan" data-del="${esc(a.id)}">신청 취소</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`}
 $('#statusList').addEventListener('click',async e=>{const ed=e.target.closest('[data-edit]'),de=e.target.closest('[data-del]');
   if(ed)startEdit(ed.dataset.edit);
-  if(de){if(de.dataset.sure!=='1'){de.dataset.sure='1';de.textContent='한 번 더 누르면 철회';setTimeout(()=>{if(de.isConnected){de.dataset.sure='';de.textContent='신청 철회'}},4000);return}
+  if(de){if(de.dataset.sure!=='1'){de.dataset.sure='1';de.textContent='한 번 더 누르면 취소';setTimeout(()=>{if(de.isConnected){de.dataset.sure='';de.textContent='신청 취소'}},4000);return}
     if(!mineReady)return;const items={...mine};delete items[de.dataset.del];
-    try{await db.doc('apps/'+uid).set({items,updatedAt:new Date().toISOString()});toast('신청을 철회했습니다.')}catch(_){toast('철회하지 못했습니다.')}}});
+    try{await db.doc('apps/'+uid).set({items,updatedAt:new Date().toISOString()});toast('신청을 취소했습니다.')}catch(_){toast('취소하지 못했습니다.')}}});
 
 /* board */
 function renderBoard(){const el=$('#boardList');if(!db){el.innerHTML='<div class="empty">로그인한 상태에서 열면 게시 중인 공고를 볼 수 있습니다.</div>';return}
@@ -1246,7 +1252,7 @@ function cdpTab(t){$$('#cdpSheet [data-ct]').forEach(b=>b.setAttribute('aria-pre
 const cdpCopy=async(kind)=>{try{if(kind==='title')await navigator.clipboard.writeText($('#cdpT').value);
     else if(kind==='text')await navigator.clipboard.writeText($('#cdpB').value);
     else{const h=$('#cdpPrev').innerHTML;try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([$('#cdpB').value],{type:'text/plain'})})])}catch(_){await navigator.clipboard.writeText($('#cdpB').value);toast('서식 복사가 지원되지 않아 텍스트로 복사했습니다.');return}}
-    toast({title:'제목을',text:'본문(텍스트)을',html:'본문(서식 포함)을'}[kind]+' 복사했습니다. HY-CDP 게시판에 붙여 넣으세요.')}catch(_){toast('복사하지 못했습니다. 내용을 직접 선택해 복사해 주세요.')}};
+    toast({title:'제목을',text:'본문(텍스트)을',html:'본문(서식 포함)을'}[kind]+' 복사했습니다. HY-CDP 채용 정보 게시판에 붙여 넣으세요.')}catch(_){toast('복사하지 못했습니다. 내용을 직접 선택해 복사해 주세요.')}};
 $('#cdpSheet').addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c)cdpCopy(c.dataset.copy);const t=e.target.closest('[data-ct]');if(t)cdpTab(t.dataset.ct);
   if(e.target.closest('#cdpReset')&&cdpA){$('#cdpT').value=cdpTitle(cdpA);$('#cdpB').value=cdpText(cdpA);$('#cdpPrev').innerHTML=cdpHtml(cdpA);toast('신청 내용으로 다시 만들었습니다.')}});
 $('#cdpB').addEventListener('input',()=>{$('#cdpPrev').innerHTML='<p style="white-space:pre-wrap;margin:0">'+esc($('#cdpB').value)+'</p>'});
@@ -1286,7 +1292,7 @@ const isNew=a=>{const r=allRev[a._u]?.[a.id];return a.revised&&(!r||a.updatedAt>
 const isTodo=a=>stOf(a)==='submitted'||isNew(a);
 const ddOf=a=>a.rolling||!a.endDate?null:dday(a.endDate);
 let admList=[];
-const MEMO=[['근무 조건 보완','근무 조건(근무시간·급여)을 구체적으로 기재해 주세요.','revise'],['접수처 확인','접수처 주소(URL·이메일)를 다시 확인해 주세요.','revise'],['게시 완료 안내','HY-CDP 게시판에 게시되었습니다. 감사합니다.','posted'],['반려 안내','게시 기준에 맞지 않아 게시가 어렵습니다.','rejected']];
+const MEMO=[['근무 조건 보완','근무 조건(근무시간·급여)을 구체적으로 기재해 주세요.','revise'],['접수처 확인','접수처 주소(URL·이메일)를 다시 확인해 주세요.','revise'],['게시 완료 안내','HY-CDP 채용 정보 게시판에 게시되었습니다.','posted'],['반려 안내','게시 기준에 맞지 않아 게시가 어렵습니다.','rejected']];
 function renderAdmin(){if(!staff)return;renderOutbox();loadProfiles();
   const cnt={all:allApps.length,todo:0};for(const k in ST)cnt[k]=0;allApps.forEach(a=>{cnt[stOf(a)]++;if(isTodo(a))cnt.todo++});
   const keys=[['all','전체'],['todo','처리 필요'],['submitted','접수'],['review','검토 중'],['revise','보완 요청'],['posted','게시 중'],['rejected','반려·종료']];
