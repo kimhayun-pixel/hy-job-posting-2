@@ -811,6 +811,7 @@ body{background:var(--page)}
 .top .tabs a[aria-current=page]{background:#fff;color:var(--hyd);box-shadow:0 1px 3px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.05)}
 @media(max-width:600px){.top .tabs{display:flex}.top .tabs{width:auto}.top .tabs a{min-width:0;flex:1 0 auto;padding:10px 12px;font-size:14px}}
 .opts.opts2{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media(max-width:600px){.opts.opts2{grid-template-columns:1fr!important}}
+.gnote{display:flex;gap:10px;align-items:flex-start;background:#fff6e0;border:1.5px solid #f2c75c;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:#5b4300}.gnote[hidden]{display:none!important}.gnote b{color:#8a5a00}.gnote small{color:#7a6230;font-size:12.5px}
 </style>
 <script>
 {
@@ -1033,6 +1034,7 @@ function hyGate(){const g=$('#loginGate');if(!window.hyAuth||g.dataset.hy)return
   g.innerHTML=`<div class="gemo" aria-hidden="true">🔐</div><h3>로그인해 주세요</h3><p>채용공고 게시 신청은 로그인한 뒤 작성할 수 있어요.<br>처음이라면 <b>회원가입</b>에서 이메일과 비밀번호를 정해 주세요.</p>
   <div class="gtab" role="tablist"><button type="button" class="on" data-m="in">로그인</button><button type="button" data-m="up">회원가입</button></div>
   <form class="gform" id="gLog" novalidate>
+    <div class="gnote gup" hidden><span aria-hidden="true">📌</span><span><b>채용공고 신청 현황 안내를 받을 수 있는 이메일 주소</b>로 회원가입 해 주세요.<br><small>접수 완료·보완 요청·게시 안내가 이 주소로 발송돼요.</small></span></div>
     <label>이메일<input type="email" id="gEmail" required placeholder="name@company.com" autocomplete="email"></label>
     <label>비밀번호<input type="password" id="gPw" required minlength="6" placeholder="6자 이상" autocomplete="current-password"></label>
     <label class="gup" hidden>비밀번호 확인<input type="password" id="gPw2" minlength="6" placeholder="비밀번호를 한 번 더 입력" autocomplete="new-password"></label>
@@ -1043,7 +1045,7 @@ function hyGate(){const g=$('#loginGate');if(!window.hyAuth||g.dataset.hy)return
   let mode='in';const f=$('#gLog'),m=$('#gMsg'),go=$('#gGo');
   const say=(t,err)=>{m.style.color=err?'var(--err)':'';m.innerHTML=t};
   g.querySelectorAll('.gtab button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;g.querySelectorAll('.gtab button').forEach(x=>x.classList.toggle('on',x===b));
-    f.querySelector('.gup').hidden=mode!=='up';$('#gReset').hidden=mode==='up';go.textContent=mode==='up'?'가입하고 시작하기':'로그인';$('#gPw').autocomplete=mode==='up'?'new-password':'current-password';say('')}));
+    f.querySelectorAll('.gup').forEach(x=>x.hidden=mode!=='up');$('#gReset').hidden=mode==='up';go.textContent=mode==='up'?'가입하고 시작하기':'로그인';$('#gPw').autocomplete=mode==='up'?'new-password':'current-password';say('')}));
   const ERR={'auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요.','auth/wrong-password':'이메일 또는 비밀번호가 맞지 않아요.','auth/user-not-found':'가입되지 않은 이메일이에요. 회원가입을 먼저 해 주세요.','auth/email-already-in-use':'이미 가입된 이메일이에요. 로그인 탭에서 로그인해 주세요.','auth/invalid-email':'이메일 주소 형식을 확인해 주세요.','auth/weak-password':'비밀번호는 6자 이상으로 정해 주세요.','auth/too-many-requests':'시도가 너무 많아요. 잠시 후 다시 해 주세요.','auth/operation-not-allowed':'관리자 설정에서 이메일/비밀번호 로그인이 아직 꺼져 있어요.'};
   f.addEventListener('submit',async e=>{e.preventDefault();const em=$('#gEmail').value.trim(),pw=$('#gPw').value;
     if(!/^\S+@\S+\.\S+$/.test(em))return say('이메일 주소를 확인해 주세요.',1);
