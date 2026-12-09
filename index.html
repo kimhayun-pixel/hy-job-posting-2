@@ -1112,7 +1112,7 @@ async function doSubmit(){const o=collect();
   const rec={...o,id,agreedAt:now,createdAt:prev?.createdAt||now,updatedAt:now,revised:!!prev};
   const btn=$('#cfGo');btn.disabled=true;
   try{await db.doc('apps/'+uid).set({items:{...mine,[id]:rec},updatedAt:now});
-    const wasEdit=!!editing;endEdit();try{localStorage.removeItem('hyjob-draft');localStorage.removeItem('hyjob-draft-at')}catch(_){}clearDraft();
+    const wasEdit=!!editing;endEdit();if(!wasEdit&&mailAuto())sendApplyMail(rec);try{localStorage.removeItem('hyjob-draft');localStorage.removeItem('hyjob-draft-at')}catch(_){}clearDraft();
     closeSheet($('#confirmSheet'));$('#dnT').textContent=wasEdit?'수정 내용이 저장되었어요':'게시 신청이 접수되었어요';$('#dnNo').textContent=id;$('#dnSub').textContent=`${rec.orgName} · ${rec.title}`;goStep(0);openSheet($('#doneSheet'))}
   catch(err){closeSheet($('#confirmSheet'));$('#formMsg').textContent='제출하지 못했습니다. 이 페이지에 대한 쓰기 권한(참여자 이상)이 있는지 확인해 주세요.'}
   finally{btn.disabled=false}}
@@ -1305,13 +1305,13 @@ function mailDraft(a,ev){const org=String(a.orgName||'').replace(/^\[견본\]\s*
   const body=`안녕하세요, ${org} 채용 담당자님.\n한양대학교 커리어개발팀입니다.\n\n${msg}\n\n· 접수번호: ${a.id}\n· 공고 제목: ${a.title}\n· 채용 형태: ${a.hireType||'-'}\n· 접수 기간: ${period(a)}\n· 현재 상태: ${ST[r.status||'submitted'][0]}\n\n신청 내용과 처리 상태는 채용공고 게시 신청 페이지의 '신청 현황 조회'에서 확인하실 수 있습니다.\n\n감사합니다.\n한양대학교 커리어개발팀 드림`;
   return {to:mailTo(a).join(', '),subj,body}}
 function outbox(){const out=[],t=todayStr(),lim=addDay(t,-30);
-  allApps.forEach(a=>{const r=allRev[a._u]?.[a.id]||{};evtsFor(a,r).forEach(ev=>{if(String(ev.at).slice(0,10)<lim)return;const key=mailKey(a,ev);out.push({a,ev,key,sent:mailSent[key]})})});
+  allApps.forEach(a=>{const r=allRev[a._u]?.[a.id]||{};evtsFor(a,r).forEach(ev=>{if(String(ev.at).slice(0,10)<lim)return;const key=mailKey(a,ev);out.push({a,ev,key,sent:mailSent[key]||(a.mailed&&a.mailed[ev.k]&&ev.k==='apply'?{at:a.mailed[ev.k],auto:true}:null)})})});
   return out.sort((x,y)=>String(y.ev.at).localeCompare(String(x.ev.at)))}
 async function loadProfiles(){const ids=[...new Set(allApps.map(a=>a._u))].filter(id=>!(id in profCache));if(!ids.length||!user)return;
   try{const ps=await user.profiles(ids);ids.forEach(id=>profCache[id]=ps?.[id]||null);renderOutbox()}catch(_){ids.forEach(id=>profCache[id]=null)}}
-function renderOutbox(){const box=$('#outbox');if(!box||!staff)return;const all=outbox(),pend=all.filter(x=>!x.sent),list=mailShowSent?all.filter(x=>x.sent):pend;
-  box.innerHTML=`<div class="obh"><div><b>📧 보낼 메일 알림 <span class="obn${pend.length?' hot':''}">${pend.length}</span></b><small>기업 담당자에게 보낼 안내 메일이에요. 내용을 확인하고 보낸 뒤 ‘보냄으로 표시’해 주세요.</small></div><span class="seg"><button type="button" data-ob="0" aria-pressed="${!mailShowSent}">보낼 메일</button><button type="button" data-ob="1" aria-pressed="${mailShowSent}">보낸 메일</button></span></div>
-  ${list.length?`<ul class="oblist">${list.slice(0,obMore?30:3).map(x=>`<li class="k-${x.ev.k}"><span class="nic">${x.ev.e}</span><div class="obb"><div class="nh">${esc(MAILK[x.ev.k])}<small>${esc(fmtT(x.ev.at))}${x.sent?' · 보냄 '+esc(fmtT(x.sent.at)):''}</small></div><div class="obt">${esc(x.a.orgName)} · ${esc(x.a.title)}</div><div class="obto">받는 사람: ${esc(mailTo(x.a).join(', ')||'이메일 없음')}</div></div><button type="button" class="btn sm" data-mk="${esc(x.key)}">${x.sent?'다시 보기':'메일 작성'}</button></li>`).join('')}</ul>${list.length>3?`<button type="button" class="obmore" data-obm>${obMore?'접기 ▴':`${list.length-3}건 더 보기 ▾`}</button>`:''}`:`<p class="obe">${mailShowSent?'아직 보냄으로 표시한 메일이 없어요.':'🎉 지금 보낼 메일이 없어요.'}</p>`}`}
+function renderOutbox(){const box=$('#outbox');if(!box||!staff)return;queueAutoSend();const all=outbox(),pend=all.filter(x=>!x.sent),list=mailShowSent?all.filter(x=>x.sent):pend;
+  box.innerHTML=`<div class="obh"><div><b>📧 보낼 메일 알림 <span class="obn${pend.length?' hot':''}">${pend.length}</span></b><small>${mailAuto()?'✅ 자동 발송이 켜져 있어요. 새 안내는 관리자 메일 계정으로 자동 발송돼요.':'기업 담당자에게 보낼 안내 메일이에요. 내용을 확인하고 보낸 뒤 ‘보냄으로 표시’해 주세요.'}</small></div><span class="seg"><button type="button" data-ob="0" aria-pressed="${!mailShowSent}">보낼 메일</button><button type="button" data-ob="1" aria-pressed="${mailShowSent}">보낸 메일</button></span></div>
+  ${list.length?`<ul class="oblist">${list.slice(0,obMore?30:3).map(x=>`<li class="k-${x.ev.k}"><span class="nic">${x.ev.e}</span><div class="obb"><div class="nh">${esc(MAILK[x.ev.k])}<small>${esc(fmtT(x.ev.at))}${x.sent?' · '+(x.sent.auto?'자동 발송 ':'보냄 ')+esc(fmtT(x.sent.at)):''}</small></div><div class="obt">${esc(x.a.orgName)} · ${esc(x.a.title)}</div><div class="obto">받는 사람: ${esc(mailTo(x.a).join(', ')||'이메일 없음')}</div></div><button type="button" class="btn sm" data-mk="${esc(x.key)}">${x.sent?'다시 보기':'메일 작성'}</button></li>`).join('')}</ul>${list.length>3?`<button type="button" class="obmore" data-obm>${obMore?'접기 ▴':`${list.length-3}건 더 보기 ▾`}</button>`:''}`:`<p class="obe">${mailShowSent?'아직 보냄으로 표시한 메일이 없어요.':'🎉 지금 보낼 메일이 없어요.'}</p>`}`}
 $('#outbox').addEventListener('click',e=>{if(e.target.closest('[data-obm]')){obMore=!obMore;renderOutbox();return}const t=e.target.closest('[data-ob]');if(t){mailShowSent=t.dataset.ob==='1';renderOutbox();return}
   const b=e.target.closest('[data-mk]');if(!b)return;const x=outbox().find(o=>o.key===b.dataset.mk);if(!x)return;mailCur=x;const d=mailDraft(x.a,x.ev);
   $('#mlTo').value=d.to;$('#mlSubj').value=d.subj;$('#mlBody').value=d.body;$('#mlDone').textContent=x.sent?'보냄 표시 취소':'보냄으로 표시';syncMailto();openSheet($('#mailSheet'))});
@@ -1320,6 +1320,25 @@ function syncMailto(){const href=`mailto:${encodeURIComponent($('#mlTo').value.r
 $('#mailSheet').addEventListener('click',async e=>{const c=e.target.closest('[data-mc]');if(c){const v={to:$('#mlTo').value,subj:$('#mlSubj').value,body:$('#mlBody').value}[c.dataset.mc];navigator.clipboard.writeText(v).then(()=>toast({to:'받는 사람을',subj:'제목을',body:'본문을'}[c.dataset.mc]+' 복사했습니다.'),()=>toast('복사하지 못했습니다.'));return}
   if(e.target.closest('#mlDone')&&mailCur&&db){const k=mailCur.key,items={...mailSent};if(items[k])delete items[k];else items[k]={at:new Date().toISOString(),by:uid,to:$('#mlTo').value};
     try{await db.doc('mailog/sent').set({items});toast(items[k]?'보냄으로 표시했습니다.':'보냄 표시를 취소했습니다.');closeSheet($('#mailSheet'))}catch(_){toast('저장하지 못했습니다.')}}});
+/* 자동 메일 발송 (EmailJS) */
+async function sendApplyMail(rec){try{const set=new Set();if(me&&me.email)set.add(me.email);contactsOf(rec).forEach(c=>c.email&&set.add(c.email));const to=[...set].join(', ');if(!to)return;
+  const d=mailDraft({...rec,_u:uid},{k:'apply',at:rec.createdAt});await sendMail(to,d.subj,d.body);
+  const cur=mine[rec.id]||rec;await db.doc('apps/'+uid).set({items:{...mine,[rec.id]:{...cur,mailed:{...(cur.mailed||{}),apply:new Date().toISOString()}}},updatedAt:new Date().toISOString()})}catch(e){console.warn('apply mail failed',e)}}
+const EJ=window.HY_EMAILJS||{};
+const mailAuto=()=>!!(EJ.publicKey&&EJ.serviceId&&EJ.templateId&&!/여기에/.test(EJ.publicKey+EJ.serviceId+EJ.templateId));
+async function sendMail(to,subj,body){const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({service_id:EJ.serviceId,template_id:EJ.templateId,user_id:EJ.publicKey,template_params:{to_email:to,subject:subj,message:body,reply_to:EJ.replyTo||''}})});
+  if(!r.ok)throw new Error(await r.text())}
+let autoBusy=false,autoQ=null,mailLoaded=false;const autoTried=new Set();
+function queueAutoSend(){if(!mailAuto())return;clearTimeout(autoQ);autoQ=setTimeout(autoSend,2500)}
+async function autoSend(){if(autoBusy||!staff||!db||!appsLoaded||!revLoaded||!mailLoaded)return;autoBusy=true;
+  try{const lim=Date.now()-2*864e5;
+    for(const x of outbox()){if(x.sent||autoTried.has(x.key)||new Date(x.ev.at).getTime()<lim)continue;autoTried.add(x.key);
+      const d=mailDraft(x.a,x.ev);if(!d.to)continue;const now=new Date().toISOString();
+      try{await db.doc('mailog/sent').set({items:{...mailSent,[x.key]:{at:now,by:uid,to:d.to,auto:true}}});mailSent={...mailSent,[x.key]:{at:now,by:uid,to:d.to,auto:true}};
+        await sendMail(d.to,d.subj,d.body)}
+      catch(err){console.warn('auto mail failed',err);const it={...mailSent};delete it[x.key];mailSent=it;try{await db.doc('mailog/sent').set({items:it})}catch(_){}toast('⚠️ 자동 메일 발송에 실패했어요. ‘보낼 메일’에서 직접 보내 주세요.')}}}
+  finally{autoBusy=false}}
 const stOf=a=>effSt(a,allRev[a._u]?.[a.id]||{});
 const isNew=a=>{const r=allRev[a._u]?.[a.id];return a.revised&&(!r||a.updatedAt>r.at)};
 const isTodo=a=>stOf(a)==='submitted'||isNew(a);
@@ -1437,7 +1456,7 @@ renderStatus();renderBoard();
   if(staff){
     db.collection('apps').onSnapshot(s=>{allApps=[];for(const d of s.docs){const it=d.data().items||{};for(const k in it)allApps.push({...it[k],_u:d.id})}appsLoaded=true;renderAdmin();renderBoard();autoClose()},()=>{});
     db.collection('reviews').onSnapshot(s=>{allRev={};for(const d of s.docs)allRev[d.id]={...(d.data().items||{})};revLoaded=true;renderAdmin();renderBoard();autoClose()},()=>{});
-    db.doc('mailog/sent').onSnapshot(s=>{mailSent=s.exists?{...(s.data().items||{})}:{};renderOutbox()},()=>{});
+    db.doc('mailog/sent').onSnapshot(s=>{mailSent=s.exists?{...(s.data().items||{})}:{};mailLoaded=true;renderOutbox()},()=>{});
     renderAdmin()}
 })();
 }

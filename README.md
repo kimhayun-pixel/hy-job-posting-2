@@ -96,3 +96,21 @@ GitHub 저장소에서 `firebase-config.js` 를 열고 ✏️(연필) 버튼으�
 - **안내 메일**: 지금은 관리자 페이지의 '📧 보낼 메일 알림'에서 초안을 확인하고 팀 메일로 직접 보내는 방식입니다. 완전 자동 발송은 Firebase의 메일 확장 기능(Blaze 요금제 + 발신용 메일 계정)을 추가로 연결해야 합니다.
 - **개인정보**: 기업 담당자의 이름·연락처·이메일을 저장합니다. 정식 운영 전에 학교 정보통신처와 개인정보 처리 기준, 보관 기간, 도메인(예: `career.hanyang.ac.kr`) 연결을 상의하세요.
 - **데이터 백업**: Firebase 콘솔 → Firestore에서 데이터를 확인할 수 있으며, 관리자 페이지의 '목록 CSV 복사'로 엑셀 백업도 가능합니다.
+
+---
+
+## (선택) 안내 메일 자동 발송 — EmailJS
+
+1. https://www.emailjs.com 가입 (무료, 월 200통)
+2. **Email Services → Add New Service → Gmail → Connect Account** → `job@hanyang.ac.kr` 로그인·권한 허용 → **Create Service** → *Service ID* 복사
+3. **Email Templates → Create New Template**
+   - Subject: `{{subject}}`
+   - Content: `{{message}}`
+   - To Email: `{{to_email}}` / From Name: `한양대학교 커리어개발팀` / Reply To: `{{reply_to}}`
+   - 저장 후 *Template ID* 복사
+4. **Account → General** 에서 *Public Key* 복사
+5. `firebase-config.js` 의 `HY_EMAILJS` 에 세 값을 넣고 저장
+
+- 접수 완료 메일은 기업이 제출하는 즉시, 보완 요청·게시 시작·반려 메일은 관리자가 처리 결과를 저장하는 즉시 발송됩니다.
+- 마감 D-1·게시 마감 메일은 관리자가 관리자 페이지에 접속할 때 발송됩니다(최근 2일 이내 안내만).
+- 발송 실패 시 '보낼 메일 알림'에 남으므로 직접 보낼 수 있습니다.

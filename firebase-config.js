@@ -18,3 +18,16 @@ window.HY_ADMIN_EMAILS = [
   "job@hanyang.ac.kr",
   "kimhayun@hanyang.ac.kr"
 ];
+
+/* ---------------------------------------------------------------------
+   ★ 자동 안내 메일 (EmailJS) — 선택 사항 ★
+   EmailJS(https://www.emailjs.com)에서 받은 값 3개를 넣으면
+   접수 완료·보완 요청·게시 시작·마감 D-1·게시 마감·반려 메일이 자동 발송됩니다.
+   비워 두면 지금처럼 관리자 페이지 '보낼 메일 알림'에서 직접 보내면 됩니다.
+   --------------------------------------------------------------------- */
+window.HY_EMAILJS = {
+  publicKey: "여기에-Public-Key",
+  serviceId: "여기에-Service-ID",
+  templateId: "여기에-Template-ID",
+  replyTo: "job@hanyang.ac.kr"
+};
