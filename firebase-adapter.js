@@ -67,11 +67,9 @@
 
   window.hyAuth = {
     configured: configured,
-    sendLink: async function (email) {
-      var R = await ready;
-      await R.A.sendSignInLinkToEmail(R.auth, email, { url: location.origin + location.pathname, handleCodeInApp: true });
-      localStorage.setItem(KEY, email);
-    },
+    signIn: async function (email, pw) { var R = await ready; await R.A.signInWithEmailAndPassword(R.auth, email, pw); location.reload(); },
+    signUp: async function (email, pw) { var R = await ready; await R.A.createUserWithEmailAndPassword(R.auth, email, pw); location.reload(); },
+    resetPw: async function (email) { var R = await ready; await R.A.sendPasswordResetEmail(R.auth, email); },
     signOut: async function () { var R = await ready; await R.A.signOut(R.auth); location.reload(); }
   };
   window.claude = {

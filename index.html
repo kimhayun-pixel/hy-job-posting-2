@@ -797,6 +797,9 @@ body{background:var(--page)}
 @media(max-width:600px){.acbtn{height:44px;padding:0 6px}.acn,.acbtn svg{display:none}.acav{width:32px;height:32px;font-size:13px}.acmenu{position:fixed;left:16px;right:16px;top:70px;width:auto}}
 .hero{right:270px!important;top:10px!important;width:210px!important}
 @media(max-width:1180px){.hero{display:none}}
+.gform{display:grid;gap:12px;width:min(400px,100%);margin-top:6px;text-align:left}.gform label{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--ink)}.gform label[hidden]{display:none!important}.gform input{min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;font-weight:400}.gform input:focus{outline:none;border-color:var(--hy);box-shadow:0 0 0 3px rgba(47,125,79,.15)}.gform .btn{min-height:52px;width:100%;margin-top:4px;justify-content:center;text-align:center}.gform small{min-height:1em;font-size:13px}
+.gtab{display:flex;gap:4px;background:#e9edf0;border-radius:12px;padding:4px;width:min(400px,100%);margin-top:12px}.gtab button{flex:1;border:0;background:transparent;border-radius:9px;min-height:40px;font:inherit;font-weight:700;color:#6b7684;cursor:pointer}.gtab button.on{background:#fff;color:var(--hyd);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.glink{border:0;background:none;color:#6b7684;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;justify-self:center}.glink[hidden]{display:none}
 .glog{display:flex;gap:8px;width:min(440px,100%);margin-top:10px}.glog input{flex:1;min-height:52px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px}.glog input:focus{outline:none;border-color:var(--hy);box-shadow:0 0 0 3px rgba(47,125,79,.15)}.glog .btn{min-height:52px;white-space:nowrap}button.aclogout{width:100%;border:0;font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:600px){.glog{flex-direction:column}}
 </style>
@@ -1017,10 +1020,31 @@ $('#agreeAll').addEventListener('change',e=>{['#agreePrivacy','#agreeLaw'].forEa
 F.addEventListener('change',e=>{if(e.target.id==='agreePrivacy'||e.target.id==='agreeLaw')$('#agreeAll').checked=$('#agreePrivacy').checked&&$('#agreeLaw').checked});
 $('#resetBtn').addEventListener('click',()=>{F.reset();goStep(0);atts=[];renderAtt();rfs=[];renderRf();renderPos([]);renderSteps([]);setCount(1);syncHire();openAll();$$('#f .fld.bad').forEach(x=>x.classList.remove('bad'));$('#formMsg').textContent='';try{localStorage.removeItem('hyjob-draft')}catch(_){}});
 function hyGate(){const g=$('#loginGate');if(!window.hyAuth||g.dataset.hy)return;g.dataset.hy='1';
-  g.innerHTML=`<div class="gemo" aria-hidden="true">🔐</div><h3>이메일로 로그인해 주세요</h3><p>채용공고 게시 신청은 본인 이메일로 로그인한 뒤 작성할 수 있어요.<br>입력한 이메일로 로그인 링크를 보내 드려요. 비밀번호는 필요 없어요.</p>
-  ${window.hyAuth.configured?`<form class="glog" id="gLog"><input type="email" id="gEmail" required placeholder="name@company.com" autocomplete="email" aria-label="이메일 주소"><button class="btn pri" type="submit">로그인 링크 받기</button></form><small id="gMsg">메일함에서 링크를 누르면 바로 로그인돼요.</small>`:'<small style="color:var(--err)">관리자 설정(firebase-config.js)이 아직 완료되지 않았어요.</small>'}`;
-  const f=$('#gLog');if(f)f.addEventListener('submit',async e=>{e.preventDefault();const em=$('#gEmail').value.trim(),m=$('#gMsg'),b=f.querySelector('button');b.disabled=true;m.style.color='';m.textContent='보내는 중…';
-    try{await window.hyAuth.sendLink(em);m.innerHTML='📬 <b>'+esc(em)+'</b>로 로그인 링크를 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.'}catch(err){m.style.color='var(--err)';m.textContent='링크를 보내지 못했어요. 이메일 주소를 확인해 주세요.'}finally{b.disabled=false}})}
+  if(!window.hyAuth.configured){g.innerHTML='<div class="gemo" aria-hidden="true">🔐</div><h3>로그인해 주세요</h3><small style="color:var(--err)">관리자 설정(firebase-config.js)이 아직 완료되지 않았어요.</small>';return}
+  g.innerHTML=`<div class="gemo" aria-hidden="true">🔐</div><h3>로그인해 주세요</h3><p>채용공고 게시 신청은 로그인한 뒤 작성할 수 있어요.<br>처음이라면 <b>회원가입</b>에서 이메일과 비밀번호를 정해 주세요.</p>
+  <div class="gtab" role="tablist"><button type="button" class="on" data-m="in">로그인</button><button type="button" data-m="up">회원가입</button></div>
+  <form class="gform" id="gLog" novalidate>
+    <label>이메일<input type="email" id="gEmail" required placeholder="name@company.com" autocomplete="email"></label>
+    <label>비밀번호<input type="password" id="gPw" required minlength="6" placeholder="6자 이상" autocomplete="current-password"></label>
+    <label class="gup" hidden>비밀번호 확인<input type="password" id="gPw2" minlength="6" placeholder="비밀번호를 한 번 더 입력" autocomplete="new-password"></label>
+    <button class="btn pri" type="submit" id="gGo">로그인</button>
+    <small id="gMsg"></small>
+    <button type="button" class="glink" id="gReset">비밀번호를 잊으셨나요?</button>
+  </form>`;
+  let mode='in';const f=$('#gLog'),m=$('#gMsg'),go=$('#gGo');
+  const say=(t,err)=>{m.style.color=err?'var(--err)':'';m.innerHTML=t};
+  g.querySelectorAll('.gtab button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;g.querySelectorAll('.gtab button').forEach(x=>x.classList.toggle('on',x===b));
+    f.querySelector('.gup').hidden=mode!=='up';$('#gReset').hidden=mode==='up';go.textContent=mode==='up'?'가입하고 시작하기':'로그인';$('#gPw').autocomplete=mode==='up'?'new-password':'current-password';say('')}));
+  const ERR={'auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요.','auth/wrong-password':'이메일 또는 비밀번호가 맞지 않아요.','auth/user-not-found':'가입되지 않은 이메일이에요. 회원가입을 먼저 해 주세요.','auth/email-already-in-use':'이미 가입된 이메일이에요. 로그인 탭에서 로그인해 주세요.','auth/invalid-email':'이메일 주소 형식을 확인해 주세요.','auth/weak-password':'비밀번호는 6자 이상으로 정해 주세요.','auth/too-many-requests':'시도가 너무 많아요. 잠시 후 다시 해 주세요.','auth/operation-not-allowed':'관리자 설정에서 이메일/비밀번호 로그인이 아직 꺼져 있어요.'};
+  f.addEventListener('submit',async e=>{e.preventDefault();const em=$('#gEmail').value.trim(),pw=$('#gPw').value;
+    if(!/^\S+@\S+\.\S+$/.test(em))return say('이메일 주소를 확인해 주세요.',1);
+    if(pw.length<6)return say('비밀번호는 6자 이상이에요.',1);
+    if(mode==='up'&&pw!==$('#gPw2').value)return say('비밀번호 확인이 일치하지 않아요.',1);
+    go.disabled=true;say(mode==='up'?'가입하는 중…':'로그인하는 중…');
+    try{await (mode==='up'?window.hyAuth.signUp(em,pw):window.hyAuth.signIn(em,pw))}catch(err){say(ERR[err&&err.code]||'잠시 후 다시 시도해 주세요.',1);go.disabled=false}});
+  $('#gReset').addEventListener('click',async()=>{const em=$('#gEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return say('위에 이메일을 먼저 입력한 뒤 눌러 주세요.',1);
+    try{await window.hyAuth.resetPw(em);say('📬 <b>'+esc(em)+'</b>로 비밀번호 재설정 메일을 보냈어요. 스팸함도 확인해 주세요.')}catch(err){say(ERR[err&&err.code]||'메일을 보내지 못했어요.',1)}});
+}
 function showGate(on){if(on)hyGate();$('#loginGate').hidden=!on;F.hidden=on;$('#applyGrid').classList.toggle('gated',on)}
 function showAcct(){const w=$('#acctW');
   if(!me){w.innerHTML=`<a class="acbtn login" href="${window.hyAuth?'#apply':'https://claude.ai/login'}"${window.hyAuth?'':' target="_blank" rel="noopener"'}><span class="acav">🔑</span><span class="acn">로그인</span></a>`;return}
@@ -1307,7 +1331,7 @@ $('#csvBtn').addEventListener('click',()=>{const cols=[['id','접수번호'],['c
 renderStatus();renderBoard();
 (async()=>{const timer=setTimeout(()=>conn('연결이 지연되고 있습니다. 잠시 기다리거나 새로고침해 주세요.',1),10000);
   try{if(window.claude)[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch(_){}
-  if(!db||!user){clearTimeout(timer);conn('로그인이 필요합니다. 이메일 계정으로 로그인한 상태에서 이 페이지를 열어 주세요.',1);db=null;showGate(true);me=null;showAcct();renderStatus();renderBoard();return}
+  if(!db||!user){clearTimeout(timer);if(window.hyAuth)conn('');else conn('로그인이 필요합니다. 이메일 계정으로 로그인한 상태에서 이 페이지를 열어 주세요.',1);db=null;showGate(true);me=null;showAcct();renderStatus();renderBoard();return}
   try{uid=await user.id();staff=!!(await user.canEdit())}catch(_){}
   try{assetsNS=await claude.use('assets')}catch(_){}
   try{me=await user.me()}catch(_){}showGate(false);showAcct();
