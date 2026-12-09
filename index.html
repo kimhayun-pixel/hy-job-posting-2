@@ -502,13 +502,16 @@ dl.kv .sec{grid-column:1/-1;font-weight:700;color:var(--ink);border-top:1px soli
 </style>
 <section class="view" id="v-admin" hidden>
   <div class="head"><div><h2>관리자 페이지</h2><p>커리어개발팀 담당자만 볼 수 있는 화면입니다. 접수된 게시 신청을 확인하고 처리 상태를 관리하세요.</p></div><button class="btn sm" id="csvBtn" type="button">목록 CSV 복사</button></div>
-  <div class="outbox" id="outbox"></div>
+  <div class="bseg asub" id="admSub" role="tablist" aria-label="관리자 메뉴"><button type="button" data-a="apps" aria-pressed="true">📋 신청 관리</button><button type="button" data-a="mail" aria-pressed="false">📧 메일 알림 <em id="admMailN" class="amn" hidden>0</em></button></div>
+  <div id="admMail" hidden><div class="outbox" id="outbox"></div></div>
+  <div id="admApps">
   <div class="stats" id="stats"></div>
   <div class="tools"><input id="aq" type="search" placeholder="기관명, 공고 제목, 담당자, 접수번호 검색" aria-label="신청 검색"><select id="aht" aria-label="채용 형태"><option value="">전체 채용 형태</option><option>일반 채용</option><option>추천 채용</option><option>아르바이트</option><option>인턴</option><option>기타</option></select><select id="asort" aria-label="정렬"><option value="new">최근 접수순</option><option value="due">마감 임박순</option><option value="org">기관명순</option></select><span id="admCount" class="lead" style="align-self:center;margin:0"></span></div>
   <div class="adm">
     <div class="scroll" style="background:var(--bg);border-radius:12px;padding:0 12px;border:1px solid var(--line)"><table id="admTable" class="stack"><thead><tr><th>접수일</th><th>기관명</th><th>채용 형태</th><th>공고 제목</th><th>마감</th><th>상태</th></tr></thead><tbody></tbody></table><div id="admEmpty"></div></div>
     <div class="panel" id="panel"><div class="empty" style="border:0">왼쪽 목록에서 신청을 선택하세요.</div></div>
   </div>
+</div>
 </section>
 </main>
 <div class="modal" id="mgrModal" hidden role="dialog" aria-modal="true" aria-labelledby="mgrMT"><div class="mbox"><div class="mh"><h3 id="mgrMT">담당자 정보에서 불러오기</h3><button type="button" class="dx" data-close aria-label="닫기">×</button></div><p class="lead" style="margin:0">공고에 표시할 담당자를 선택해 주세요.</p><div class="mlist" id="mgrList"></div><div class="mf"><button type="button" class="btn sm" data-close data-manual>직접 입력하기</button></div></div></div>
@@ -830,6 +833,7 @@ body{background:var(--page)}
 .breq{display:grid;gap:4px;font-size:13px;background:#f6f7f9;border-radius:10px;padding:9px 11px;margin:8px 0}.breq>div{display:grid;grid-template-columns:84px 1fr;gap:6px}.breq span{color:var(--mute);font-size:12px}.breq .pub{color:var(--hyd);font-weight:700}.breq .rj{color:#b42318}
 .bopen{margin-top:8px;width:100%;justify-content:center}
 .stats button[data-f=closed] b{color:#6b7684}.stats button[data-f=rejected] b{color:#c0392b}.stats button[aria-pressed=true] b{color:inherit}
+.asub{margin:0 0 18px}.asub button{min-width:150px;font-size:15px}.amn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e5484d;color:#fff!important;opacity:1!important;font-size:12px!important;font-weight:800;margin-left:6px!important}.amn[hidden]{display:none}#admMail .outbox{margin:0}
 </style>
 <script>
 {
@@ -1233,7 +1237,7 @@ function renderBoard(){const el=$('#boardList');if(!db||!staff){el.innerHTML='<d
 $('#bq').addEventListener('input',renderBoard);['#bt','#borg','#bot','#breq'].forEach(x=>$(x).addEventListener('change',renderBoard));
 $('#bst').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;bState=b.dataset.b;$$('#bst [data-b]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderBoard()});
 $('#bReset').addEventListener('click',()=>{['#bq','#bt','#borg','#bot','#breq'].forEach(x=>$(x).value='');bState='';$$('#bst [data-b]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.b==='')));renderBoard()});
-$('#boardList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;selKey=b.dataset.open;location.hash='#admin';setTimeout(()=>{renderAdmin();$('#panel').scrollIntoView({behavior:'smooth'})},50)});
+$('#boardList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;selKey=b.dataset.open;location.hash='#admin';setAdmSub('apps');setTimeout(()=>{renderAdmin();$('#panel').scrollIntoView({behavior:'smooth'})},50)});
 
 /* admin */
 /* HY-CDP 게시글 */
@@ -1309,9 +1313,9 @@ function outbox(){const out=[],t=todayStr(),lim=addDay(t,-30);
   return out.sort((x,y)=>String(y.ev.at).localeCompare(String(x.ev.at)))}
 async function loadProfiles(){const ids=[...new Set(allApps.map(a=>a._u))].filter(id=>!(id in profCache));if(!ids.length||!user)return;
   try{const ps=await user.profiles(ids);ids.forEach(id=>profCache[id]=ps?.[id]||null);renderOutbox()}catch(_){ids.forEach(id=>profCache[id]=null)}}
-function renderOutbox(){const box=$('#outbox');if(!box||!staff)return;queueAutoSend();const all=outbox(),pend=all.filter(x=>!x.sent),list=mailShowSent?all.filter(x=>x.sent):pend;
+function renderOutbox(){const box=$('#outbox');if(!box||!staff)return;{const n=outbox().filter(x=>!x.sent).length,e=$('#admMailN');e.textContent=n;e.hidden=!n}queueAutoSend();const all=outbox(),pend=all.filter(x=>!x.sent),list=mailShowSent?all.filter(x=>x.sent):pend;
   box.innerHTML=`<div class="obh"><div><b>📧 보낼 메일 알림 <span class="obn${pend.length?' hot':''}">${pend.length}</span></b><small>${mailAuto()?'✅ 자동 발송이 켜져 있어요. 새 안내는 관리자 메일 계정으로 자동 발송돼요.':'기업 담당자에게 보낼 안내 메일이에요. 내용을 확인하고 보낸 뒤 ‘보냄으로 표시’해 주세요.'}</small></div><span class="seg"><button type="button" data-ob="0" aria-pressed="${!mailShowSent}">보낼 메일</button><button type="button" data-ob="1" aria-pressed="${mailShowSent}">보낸 메일</button></span></div>
-  ${list.length?`<ul class="oblist">${list.slice(0,obMore?30:3).map(x=>`<li class="k-${x.ev.k}"><span class="nic">${x.ev.e}</span><div class="obb"><div class="nh">${esc(MAILK[x.ev.k])}<small>${esc(fmtT(x.ev.at))}${x.sent?' · '+(x.sent.auto?'자동 발송 ':'보냄 ')+esc(fmtT(x.sent.at)):''}</small></div><div class="obt">${esc(x.a.orgName)} · ${esc(x.a.title)}</div><div class="obto">받는 사람: ${esc(mailTo(x.a).join(', ')||'이메일 없음')}</div></div><button type="button" class="btn sm" data-mk="${esc(x.key)}">${x.sent?'다시 보기':'메일 작성'}</button></li>`).join('')}</ul>${list.length>3?`<button type="button" class="obmore" data-obm>${obMore?'접기 ▴':`${list.length-3}건 더 보기 ▾`}</button>`:''}`:`<p class="obe">${mailShowSent?'아직 보냄으로 표시한 메일이 없어요.':'🎉 지금 보낼 메일이 없어요.'}</p>`}`}
+  ${list.length?`<ul class="oblist">${list.slice(0,50).map(x=>`<li class="k-${x.ev.k}"><span class="nic">${x.ev.e}</span><div class="obb"><div class="nh">${esc(MAILK[x.ev.k])}<small>${esc(fmtT(x.ev.at))}${x.sent?' · '+(x.sent.auto?'자동 발송 ':'보냄 ')+esc(fmtT(x.sent.at)):''}</small></div><div class="obt">${esc(x.a.orgName)} · ${esc(x.a.title)}</div><div class="obto">받는 사람: ${esc(mailTo(x.a).join(', ')||'이메일 없음')}</div></div><button type="button" class="btn sm" data-mk="${esc(x.key)}">${x.sent?'다시 보기':'메일 작성'}</button></li>`).join('')}</ul>`:`<p class="obe">${mailShowSent?'아직 보냄으로 표시한 메일이 없어요.':'🎉 지금 보낼 메일이 없어요.'}</p>`}`}
 $('#outbox').addEventListener('click',e=>{if(e.target.closest('[data-obm]')){obMore=!obMore;renderOutbox();return}const t=e.target.closest('[data-ob]');if(t){mailShowSent=t.dataset.ob==='1';renderOutbox();return}
   const b=e.target.closest('[data-mk]');if(!b)return;const x=outbox().find(o=>o.key===b.dataset.mk);if(!x)return;mailCur=x;const d=mailDraft(x.a,x.ev);
   $('#mlTo').value=d.to;$('#mlSubj').value=d.subj;$('#mlBody').value=d.body;$('#mlDone').textContent=x.sent?'보냄 표시 취소':'보냄으로 표시';syncMailto();openSheet($('#mailSheet'))});
@@ -1437,6 +1441,9 @@ async function autoClose(){if(!staff||!db||!appsLoaded||!revLoaded)return;const 
   allApps.forEach(a=>{const r=allRev[a._u]?.[a.id];const k=a._u+'/'+a.id;if(!r||r.status!=='posted'||a.cancelled||!pastEnd(a)||autoDone.has(k))return;autoDone.add(k);(by[a._u]=by[a._u]||[]).push(a)});
   for(const u in by){const items={...(allRev[u]||{})};by[u].forEach(a=>{const r=items[a.id];items[a.id]={...r,status:'closed',note:'',at:now,auto:true,hist:[...(r.hist||[]),{status:'closed',note:'',at:now,auto:true}].slice(-30)}});
     try{await db.doc('reviews/'+u).set({items});for(const a of by[u])await db.doc('board/'+u+'_'+a.id).delete().catch(()=>{})}catch(_){}}}
+
+function setAdmSub(v){$$('#admSub [data-a]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a===v)));$('#admApps').hidden=v!=='apps';$('#admMail').hidden=v!=='mail';$('#csvBtn').hidden=v!=='apps'}
+$('#admSub').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)setAdmSub(b.dataset.a)});
 
 /* connect */
 renderStatus();renderBoard();
