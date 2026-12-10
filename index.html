@@ -224,7 +224,7 @@ fieldset.ok>legend{background:#eaf5ee}
 <main>
 <section class="view" id="v-apply">
   
-  <div class="apply" id="applyGrid">
+  <div class="apply pre" id="applyGrid">
   <nav class="drawer" id="drawer" aria-label="신청서 목차">
     <div class="dh"><b>작성 목차</b><button type="button" class="dx" id="drawerClose" aria-label="목차 닫기">×</button></div>
     <div class="prog"><div class="bar"><i id="progBar"></i></div><span id="progTxt">0 / 5 파트 완료</span></div>
@@ -834,6 +834,8 @@ body{background:var(--page)}
 .bopen{margin-top:8px;width:100%;justify-content:center}
 .stats button[data-f=closed] b{color:#6b7684}.stats button[data-f=rejected] b{color:#c0392b}.stats button[aria-pressed=true] b{color:inherit}
 .asub{margin:0 0 18px}.asub button{min-width:150px;font-size:15px}.amn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e5484d;color:#fff!important;opacity:1!important;font-size:12px!important;font-weight:800;margin-left:6px!important}.amn[hidden]{display:none}#admMail .outbox{margin:0}
+.apply.pre{grid-template-columns:minmax(0,1fr) 280px!important}.apply.pre .drawer{display:none!important}.apply.pre~.dopen{display:none!important}
+@media(max-width:1280px){.apply.pre{grid-template-columns:minmax(0,1fr)!important}.apply.pre .side{grid-column:1}}
 </style>
 <script>
 {
@@ -1084,7 +1086,7 @@ function hyGate(){const g=$('#loginGate');if(!window.hyAuth||g.dataset.hy)return
   $('#gReset').addEventListener('click',async()=>{const em=$('#gEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return say('위에 이메일을 먼저 입력한 뒤 눌러 주세요.',1);
     try{await window.hyAuth.resetPw(em);say('📬 <b>'+esc(em)+'</b>로 비밀번호 재설정 메일을 보냈어요. 스팸함도 확인해 주세요.')}catch(err){say(ERR[err&&err.code]||'메일을 보내지 못했어요.',1)}});
 }
-function showGate(on){if(on)hyGate();$('#loginGate').hidden=!on;F.hidden=on;$('#applyGrid').classList.toggle('gated',on)}
+function showGate(on){if(on)hyGate();$('#loginGate').hidden=!on;F.hidden=on;$('#applyGrid').classList.toggle('gated',on);$('#applyGrid').classList.toggle('pre',on)}
 function showAcct(){const w=$('#acctW');
   if(!me){w.innerHTML=`<a class="acbtn login" href="${window.hyAuth?'#apply':'https://claude.ai/login'}"${window.hyAuth?'':' target="_blank" rel="noopener"'}><span class="acav">🔑</span><span class="acn">로그인</span></a>`;return}
   const em=me.email||'',nm=me.name||(em?em.split('@')[0]:'사용자');
