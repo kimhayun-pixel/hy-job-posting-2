@@ -1451,6 +1451,7 @@ async function autoClose(){if(!staff||!db||!appsLoaded||!revLoaded)return;const 
 function setAdmSub(v){$$('#admSub [data-a]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a===v)));$('#admApps').hidden=v!=='apps';$('#admMail').hidden=v!=='mail';$('#csvBtn').hidden=v!=='apps'}
 $('#admSub').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)setAdmSub(b.dataset.a)});
 
+window.hyApp={get db(){return db},get staff(){return staff},toast:t=>toast(t)};
 /* connect */
 renderStatus();renderBoard();
 (async()=>{const timer=setTimeout(()=>conn('연결이 지연되고 있습니다. 잠시 기다리거나 새로고침해 주세요.',1),10000);
@@ -1474,5 +1475,6 @@ renderStatus();renderBoard();
 })();
 }
 </script>
+<script src="seed-samples.js" defer></script>
 </body>
 </html>
